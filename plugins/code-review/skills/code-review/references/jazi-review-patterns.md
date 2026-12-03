@@ -224,6 +224,44 @@ $this->accessPrecondition->ensureOwned(folderId: $command->folderId, ownerId: $c
 $document = $this->documentStorage->save($command->path);
 ```
 
+### 56. A domain process declares its port in the Domain
+
+An interface that a business process needs from the outside (a billing service, a provider) lives in the Domain, next to the Domain Services (e.g. `Domain\Service`), and Infrastructure implements it. Placing it in an Application contract namespace is a **MUST**. A domain layer gets no separate `Contract` namespace for it.
+
+It is a domain port, not an Application contract, when any of these hold:
+
+- its methods are named for a business step (`reserve`, `settle`, `charge`, `book`), not for a lookup;
+- its methods declare domain exceptions or take and return domain types;
+- the process breaks if it is skipped, so it is part of the rule, not plumbing.
+
+Rollout or eligibility facts (a feature flag, data readiness) are not domain ports: they stay an Application contract with their own name, separate from the domain port.
+
+```php
+// BAD: Application\Contract\Credits\CreditsGatewayInterface
+public function reserve(CustomerId $customerId, int $cost): ReservationDto;
+
+// GOOD: Domain\Service\CreditsInterface, implemented by Infrastructure\Gateway\CreditsGateway
+/** @throws InsufficientCreditsException */
+public function reserve(CustomerId $customerId, Cost $cost): ReservationId;
+```
+
+### 57. A lookup only looks up
+
+A method named for a lookup (`get*`, `find*`, `load*`, `*Id()`, `*Uuid()`) returns the data it names. Returning `null`, empty or a default because a feature flag, a setting or an eligibility check says so is a **MUST**: the caller cannot see that a decision was made. Give the decision its own named method or contract, and call it before the lookup. `null` for data that is really missing is fine.
+
+```php
+// BAD: the flag decides inside a loader
+private function customerUuid(CustomerId $id): ?string
+{
+    return $this->flags->isEnabled('credits', $id) ? $this->customers->uuid($id) : null;
+}
+
+// GOOD: the decision has its own name; the loader only loads
+if ($this->eligibility->isInChargeOf($id)) {
+    $uuid = $this->customers->uuid($id);
+}
+```
+
 ### 18. CQRS commands must not return values
 
 Command Handlers should return `void`. On error, throw an exception. This follows CQS (Command-Query Separation) principles as described by Bertrand Meyer, and applied in CQRS by Oskar Dudycz and Vaughn Vernon.

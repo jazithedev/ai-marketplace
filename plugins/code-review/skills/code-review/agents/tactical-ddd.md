@@ -31,6 +31,8 @@ Read only the matched section. If the lookup returns nothing relevant, proceed w
 
 Check every **Command/Query Handler** against the GLASS shape — Guard · Load · Apply · Save · Signal, each step at most once, in that order (pattern 17 in `references/jazi-review-patterns.md`, and the "Application Service (Handler) shape" section of the checklist). A handler that calls the same port twice, branches on a domain predicate, chains three or more ports into a pipeline, or has private helpers that drive the flow is a **MUST**: the process belongs behind one Domain contract, with the mechanics in Infrastructure. Each step may look reasonable on its own, so judge the handler's body as a whole.
 
+Check every new **interface** for its layer (patterns 56 and 57 in `references/jazi-review-patterns.md`). A port a business process needs, placed in an Application contract namespace, is a **MUST**: it belongs in the Domain next to the Domain Services. A lookup method that returns `null` or a default because a flag, setting or eligibility check says so is a **MUST**: the decision needs its own name.
+
 Pay special attention to **boolean flag parameters** that switch method behavior — these are a high-priority smell. When a boolean creates two distinct execution paths, or when it propagates through multiple layers (method → sub-call → job data → event), flag it. The fix is dedicated named methods (e.g., `processForFree()` instead of `process(bool $isFree = false)`). See the "Boolean Flag Parameters" section in the checklist.
 
 ## Classification Rules

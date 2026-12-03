@@ -15,7 +15,7 @@ Multi-agent code review skill for Claude Code. Simulates JaziTheDev's (Krzysztof
 | Code documentation | Comment quality, naming, doc fitness |
 | Tactical DDD | Aggregates, value objects, invariants, policies |
 | Strategic DDD | Bounded contexts, modules, context maps |
-| Personal patterns | The 55 review patterns extracted from past reviews |
+| Personal patterns | The 57 review patterns extracted from past reviews |
 
 They all run concurrently in one wave, so a review takes as long as its slowest agent rather than the sum. An agent is left out only when it is certain to have nothing to read — the DDD pair on a diff with no application code, history on files that are new in this PR — and every omission is listed under **Review Scope** in the preview, because a skipped agent that nobody declared is indistinguishable from one that found nothing.
 
