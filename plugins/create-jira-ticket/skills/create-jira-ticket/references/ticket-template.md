@@ -137,10 +137,16 @@ mention it.
   field shows an error and nothing is saved). Keep it as a criterion and mark it with a trailing
   *(to confirm)* in the preview, so the user confirms it rather than skims past it. Remove the marker
   before creating the ticket.
-* **A decision someone else has to make** — the behaviour could reasonably go more than one way
-  (does a changed email need confirmation before it takes effect?). Do not write it as a criterion:
-  raise it as an Action Point instead, saying who decides and what changes depending on the answer.
-  A guessed criterion here is exactly the silent commitment described above.
+* **A decision someone else has to make that changes the work** — the behaviour could reasonably go
+  more than one way, and the answer changes the scope, the contract or the amount of work (does a
+  changed email need confirmation before it takes effect?). Do not write it as a criterion: raise it
+  as a blocking Action Point instead, saying who decides and what changes depending on the answer. A
+  guessed criterion here is exactly the silent commitment described above.
+* **A decision someone else has to make that only changes a value** — every reasonable answer
+  changes only a value, a wording or a setting, and there is a safe default, usually today's
+  behaviour (the subject line of the confirmation email). Write the criterion with the default, so
+  the work can start, and raise a non-blocking Action Point that states the default (see "Blocking
+  and non-blocking" under Action Points).
 
 The difference: a *(to confirm)* criterion is settled by the ticket author with a yes or no in the
 preview; an Action Point waits for an answer from someone else and stays on the ticket until it comes.
@@ -172,10 +178,11 @@ go stale when the field list changes. Omit it when nothing published changes.
 
 ### `# Action Points`  (**only when the ticket isn't fully specified** — after Acceptance Criteria)
 
-Include this **only** when something must be answered before the work is buildable, and the answer
-isn't ours to give — typically a contract detail owned by another team, or a product decision still
-open. A **numbered list**, and unlike QA Notes and Implementation Plan it stays **visible**: an
-unanswered blocking question that nobody sees is worse than no question at all.
+Include this **only** when something still needs an answer and the answer isn't ours to give —
+typically a contract detail owned by another team, or a product decision still open. Most points block
+the work until they're answered; a few have a safe default and don't (see "Blocking and
+non-blocking" below). A **numbered list**, and unlike QA Notes and Implementation Plan it stays
+**visible**: an unanswered blocking question that nobody sees is worse than no question at all.
 
 What qualifies:
 
@@ -191,6 +198,53 @@ just start.
 
 What does **not** qualify: work we could simply decide ourselves, or a reminder to do part of the
 ticket. If it's ours to choose, choose it in the Implementation Plan.
+
+**Filter before adding a point.** Every point costs a busy reader's attention, and each weak one makes
+the real ones easier to miss. Test each candidate:
+
+* **Already answered** in the brief, the linked tickets or their comments? Drop it, even if it looked
+  like an assumption.
+* **Could you find the answer yourself** — in the code, the docs, the linked tickets? Find it. Then
+  drop the point, or use the answer as context inside a point that still needs a person: "Today the
+  limit is 50 exports per day; what should it be for scheduled exports?" Questions about what exists
+  today ("Do we store X?", "What happens when Y?") are almost always lookups.
+* **Outside this ticket?** Drop it. A real question that belongs to another ticket — how the front end
+  shows an error, success metrics, rollout — doesn't go on this one.
+* **Rhetorical, nice-to-know, or about how to build it?** Drop it. Implementation choices belong in the
+  Implementation Plan.
+
+**Merge, don't pad.** Parts of one decision that the same person would answer in one breath become one
+point that names the options: "Send the export as an attachment, a download link, or both?" Never join
+unrelated questions under one number to shorten the list. There is no target count; one sharp point
+beats five padded ones, and a ticket with nothing open has no Action Points section.
+
+**Order.** First the points that decide whether the work happens at all or what it is, then the ones
+that shape it, details last.
+
+**Blocking and non-blocking.** A point is non-blocking only if both are true:
+
+* every reasonable answer changes only a value, a wording or a setting — never the scope, the contract
+  or the amount of work;
+* it has a safe default, usually today's behaviour, so the work can start and the answer can come
+  later.
+
+When in doubt, it is blocking: a point wrongly marked non-blocking gets skipped, and the surprise lands
+mid-work. Put non-blocking points after the blocking ones, under a paragraph that says only
+"Non-blocking:", numbering straight through. End each with its default, so silence is a valid answer,
+and write the matching criterion with that default:
+
+```
+Non-blocking:
+
+3. Should the export email keep today's subject line, or include the date range? Unless someone says
+   otherwise, it keeps today's subject line.
+```
+
+**Suggest an answer when the facts point to one.** When the brief, the code or today's behaviour points
+to one answer and you can give the reason in one sentence, add it to the point: "Suggested: a download
+link, so large exports aren't rejected by mail servers." Keep it to the choice and one reason. When the answer depends on a business
+priority, a budget, taste, or facts another team holds, add no suggestion and write nothing in its
+place.
 
 **Retiring them.** Action Points are temporary. When one is answered, fold the answer into the
 Acceptance Criteria, QA Notes or Implementation Plan wherever it now belongs, then delete the point.
@@ -285,7 +339,7 @@ apply it everywhere for consistency — including inside the Implementation Plan
 1. <one full-sentence criterion>
 2. <one full-sentence criterion>
 
-# Action Points               ← only if something must be confirmed before the work is buildable; stays VISIBLE
+# Action Points               ← only if something still needs someone else's answer; blocking first, then "Non-blocking:"; stays VISIBLE
 1. <what to confirm, with whom, and what changes depending on the answer>
 
 # QA Notes                    ← only if there are API endpoints / console commands; keep this heading…
@@ -325,7 +379,7 @@ apply it everywhere for consistency — including inside the Implementation Plan
 1. <one full-sentence criterion>
 2. <one full-sentence criterion>
 
-# Action Points               ← only if something must be confirmed before the work is buildable; stays VISIBLE
+# Action Points               ← only if something still needs someone else's answer; blocking first, then "Non-blocking:"; stays VISIBLE
 1. <what to confirm, with whom, and what changes depending on the answer>
 
 # QA Notes                    ← only if there are API endpoints / console commands; keep this heading…

@@ -6,9 +6,9 @@ Turn a one- or two-sentence brief into a properly structured Jira ticket — and
 
 - **Standard template** — `Context`, `Expected Result`, and numbered, full-sentence acceptance criteria every time, plus bug-only `Data` / `Steps to Reproduce` / `Actual Result` sections
 - **Acceptance criteria that QA can actually verify** — naming conventions, types and nullability, and internal structure are kept out of the criteria and pushed into the `Implementation Plan`, and a criterion never pre-commits the team to a decision nobody has taken yet
-* **Acceptance criteria quality checklist** — every criterion is checked for being atomic, unambiguous (no vague words like "fast" or "properly"), testable, complete, correct, necessary, feasible and consistent before the preview; unhappy paths (invalid input, boundaries, empty state, permissions, failing dependencies) are covered, criteria the skill added rather than read from the brief are marked *(to confirm)* in the preview, and ones that need someone else's decision become Action Points instead
+- **Acceptance criteria quality checklist** — every criterion is checked for being atomic, unambiguous (no vague words like "fast" or "properly"), testable, complete, correct, necessary, feasible and consistent before the preview; unhappy paths (invalid input, boundaries, empty state, permissions, failing dependencies) are covered, criteria the skill added rather than read from the brief are marked *(to confirm)* in the preview, and ones that need someone else's decision become Action Points instead
 - **Splits big briefs into smaller tickets** — when a brief holds several independent outcomes, too many criteria, or a part blocked by an open question, the skill proposes a plan of smaller tickets cut by outcome, offers an existing or new Epic as their parent, gives them a shared feature prefix, and creates the whole set after one preview
-- **`Action Points` for what isn't settled** — a visible section for the questions another team has to answer before the work is buildable, retired as each one is answered
+- **`Action Points` for what isn't settled** — a visible section for the questions another team has to answer, retired as each one is answered; each point is filtered first (nothing the brief already answers, nothing the code can tell, nothing outside the ticket), blocking points come before non-blocking ones with a safe default, and a suggested answer is added where the facts point to one
 - **Optional expanders** — `QA Notes` (endpoints and CLI commands) and `Implementation Plan` render as collapsed expanders via ADF, keeping the ticket scannable
 - **Site- and project-agnostic** — the Jira site, project, and board come from your saved preferences or a quick discovery step, never hard-coded
 - **Remembers your preferences** — recalls your usual site and board across sessions and announces the default so you can override it
@@ -40,3 +40,11 @@ Or manually copy `skills/create-jira-ticket/` to `~/.claude/skills/create-jira-t
 The skill also activates when you ask to create, raise, open, file, or log a Jira ticket / issue / task / bug / story — and offers itself proactively when you describe a bug or unit of work that clearly belongs in a ticket.
 
 It activates for changes too: "update the ticket", "reword the ACs", "add an acceptance criterion to ABC-123", "these questions got answered, fold them into the tickets".
+
+## Works well with problem-space
+
+The [`problem-space`](../problem-space) plugin covers the work before and around a ticket. Neither plugin needs the other; together they make a refinement flow. When `problem-space` is installed, `/create-jira-ticket` offers the first two steps itself at the right moment, so you don't have to remember them:
+
+- **Unclear or large brief** — run `/problem-space:problem-analyst` first, then `/create-jira-ticket` on its findings, so the acceptance criteria come from the business rules and edge cases it uncovers rather than from a one-line brief.
+- **Before refinement** — run `/problem-space:open-questions` on the created ticket. It reads the ticket's `Action Points`, doesn't repeat them, and lists only what is still open, ready to post as a comment.
+- **An Action Point that needs a hard-to-reverse decision** — record it with `/problem-space:decision-record` and link the record from the Action Point.
