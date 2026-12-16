@@ -73,7 +73,7 @@ PR is a solo unit and takes the flow below unchanged. `--no-group` turns groupin
 
 ```bash
 # PR metadata
-gh pr view <PR> --json number,title,body,additions,deletions,changedFiles,files,baseRefName,headRefName,url
+gh pr view <PR> --json number,title,body,additions,deletions,changedFiles,files,baseRefName,headRefName,url,state,mergedAt
 
 # Full diff
 gh pr diff <PR>
@@ -81,6 +81,8 @@ gh pr diff <PR>
 # Changed-files list
 gh pr view <PR> --json files --jq '.files[].path' 
 ```
+
+**Stop on a merged PR.** If `state` is `MERGED`, do not review it. Print `PR #<PR> was merged at <mergedAt> into <baseRefName> — not reviewing it. Say so explicitly if you want a review anyway.` and exit, before Step 2. A merged PR is merged whatever its base: one merged into a collective or stacked branch counts too. Review it only when the reviewer asked for it explicitly ("review it even though it's merged"); a bare PR number or URL is not such a request. In multi-PR mode, drop each merged PR from the set with the same line, and review the rest.
 
 `gh pr diff` accepts neither `--stat` nor `--name-only` — both belong to `git diff`. The line-count totals come from the `additions` / `deletions` / `changedFiles` fields on `gh pr view --json` above, and the file list comes from that same call's `files` array. Verify any `gh` flag before writing it into this file: an invalid one fails loudly here, but the same mistake inside a `--jq` filter fails silently (see Step 8).
 
@@ -960,6 +962,7 @@ This mode skips Phases 1 and 2 entirely. It addresses author responses on the sk
 
 ## Important Rules
 
+- **Never review a merged PR unasked.** Step 1 stops on `state: MERGED`, whatever the base branch. Only an explicit request from the reviewer overrides it.
 - **Auto-post a clean approval; draft everything else.** A computed `APPROVE` is posted without asking. Any other event is created as a `PENDING` draft for the reviewer to check and submit — never submitted on their behalf, unless they explicitly asked for immediate publication.
 - **Classify every finding.** [Must] / [Optional] / [Question]. Never leave a finding unclassified.
 - **Explain WHY for MUST findings.** Every required change needs a reason and a concrete code alternative.
