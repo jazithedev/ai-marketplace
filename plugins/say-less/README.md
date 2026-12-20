@@ -4,7 +4,7 @@ A tone of voice for Claude. Every output is cut to the least text the reader nee
 
 ## Features
 
-- **Always on**: a session-start hook loads the voice and the banned-word list into every session, and a short reminder is added to every prompt so the budgets don't fade in long sessions.
+- **Always on**: a session-start hook loads the voice and the banned-word list into every session, a short reminder is added to every prompt so the budgets don't fade in long sessions, and a Stop hook asks for one rewrite when a chat reply is over 120 prose words (`SAY_LESS_REPLY_CAP` changes it). The hook needs `python3`.
 - **Word budgets for every output**: progress 12 words, answers 40, reports 60, walkthroughs 120, PR bodies 80, commit bodies 40, ticket sections 40, plans 300, notes 150. Lists count toward the budget (at most 7 items of 10 words); the rest goes behind "N more: say if you want them".
 - **Wins over other skills**: other skills decide which sections and facts exist; this voice decides how many words they get.
 - **Real cuts**: shortening existing text aims for 50% fewer words, and the before and after counts are reported in 1 line.

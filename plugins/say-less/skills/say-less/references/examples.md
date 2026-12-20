@@ -141,6 +141,22 @@ After: before the update call, the draft is saved to a temp file and measured.
 
 The rules list repeats the decision log, so it goes. The delivery table keeps ticket, status and links, without the explanations. The page goes live at 290 words, and every decision and link is still there.
 
+## Chat reply with findings and options (budget: 120 words)
+
+Before: an analysis of a suspicious API request goes out at 289 words. It has 3 reasons the client is not ours, a "not checked" paragraph, 3 blocking options with trade-offs, a declined option and a recommendation. No one counted it.
+
+After: the draft is measured first.
+
+> wc -w reply.txt: 289 words, budget 120.
+
+> It is a custom client, not our site: the query has no `__typename` and the ID is a guessed URL path. Nothing in the body is malicious. Headers and IP: not checked, they are in Sentry.
+>
+> Recommended: block the `Electron/` user agent and require a same-origin `Origin`. Neither stops a determined scraper; rate limiting does that.
+>
+> 2 more (option trade-offs, declined options): say if you want them.
+
+The answer, the risk, the gap and the next step stay. The trade-offs go behind "N more".
+
 ## When not to cut
 
 Before:

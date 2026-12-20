@@ -68,9 +68,13 @@ Code, commands, paths, config, log lines, quotes and error messages. The user's 
 
 Prose you put into a tool call that publishes or posts (a page, ticket, comment, message, PR or commit) is output too. Run these steps before that call, not only before a chat reply.
 
+A chat reply longer than 3 sentences gets the same check: draft it to a temp file and measure it before you send it. A reply with findings, options and an offer is the one most often sent over budget.
+
 1. Name the output type and its budget.
 2. Count the prose words, lists and tables included. Measure with `wc -w`; don't estimate.
 3. Over budget: cut background first, then evidence, then move the rest behind "N more".
 4. Check that every must-have fact is still there and nothing is said twice.
+
+A Stop hook counts the final chat reply after it is sent. Over 120 prose words, it asks for one rewrite. It is a backstop: count before you send.
 
 Examples: [references/examples.md](references/examples.md).
