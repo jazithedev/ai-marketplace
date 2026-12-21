@@ -42,6 +42,7 @@ Community-driven collection of Claude Code plugins — skills, agents, and tools
 | [problem-space](plugins/problem-space) | Productivity | Understand a problem before building it — `/problem-space:problem-analyst` analyses stakeholders, pain points, requirements, business rules, success criteria, assumptions and risks; `/problem-space:open-questions` turns that into a short list of the questions only people can answer; `/problem-space:user-story-writer` slices it into thin, INVEST-compliant user stories; `/problem-space:decision-record` drafts and updates DACI decision records on Confluence; none suggests implementations ([source](https://github.com/andrealaforgia/claude-code-agents)) |
 | [say-less](plugins/say-less) | Productivity | An always-on tone of voice: everything Claude writes (replies, investigations, tickets, PRs, docs) stays short and plain for non-native readers, with no facts lost; switch with `/say-less:say-less off` or `on` |
 | [safe-rm](plugins/safe-rm) | Security | A hook that blocks recursive or forced `rm` outside the project directory before the permission prompt appears; Claude gets the reason and asks you instead |
+| [await](plugins/await) | Productivity | Wait on someone else: checks a Jira ticket, GitHub PR or GitLab MR every 10 minutes so the session shows as working, then hands back with a summary when it is your move (`/await:await`) |
 
 ### From external repositories
 
