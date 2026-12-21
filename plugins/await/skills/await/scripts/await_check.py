@@ -45,7 +45,7 @@ EXCERPT = 160
 
 GH_URL = re.compile(r"https?://github\.com/([^/]+)/([^/]+)/pull/(\d+)")
 GL_URL = re.compile(r"https?://([^/]+)/(.+?)/-/merge_requests/(\d+)")
-JIRA_URL = re.compile(r"https?://([^/]+\.atlassian\.net)/browse/([A-Z][A-Z0-9_]+-\d+)")
+JIRA_URL = re.compile(r"https?://([^/]+\.atlassian\.net)/(?:jira/(?:software/)?(?:c/)?)?browse/([A-Z][A-Z0-9_]+-\d+)")
 JIRA_KEY = re.compile(r"^[A-Z][A-Z0-9_]+-\d+$")
 
 

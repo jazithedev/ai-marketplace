@@ -38,6 +38,8 @@ class TargetTest(unittest.TestCase):
         jc = parse_target("https://acme.atlassian.net/browse/BI-5358?focusedCommentId=171622")
         self.assertEqual((jc["key"], jc["focus_comment"], jc["id"]), ("BI-5358", "171622", "jira-bi-5358-c171622"))
         self.assertEqual(parse_target("BI-1")["source"], "jira")
+        jb = parse_target("https://acme.atlassian.net/jira/browse/BI-7")
+        self.assertEqual((jb["key"], jb["url"]), ("BI-7", "https://acme.atlassian.net/browse/BI-7"))
 
     def test_rejects_other_urls(self):
         with self.assertRaises(SystemExit):
