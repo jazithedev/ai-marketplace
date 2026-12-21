@@ -1,7 +1,7 @@
 {
   "name": "await",
   "description": "Wait on someone else: watch a Jira ticket or comment, a GitHub PR or a GitLab MR every 10 minutes, keep the session in a working state, and hand the turn back with a summary when it is your move (a mention, a review, a status change, a merge). Start with /await:await or by saying \"let's wait for…\".",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Krzysztof Trzos"
   },
