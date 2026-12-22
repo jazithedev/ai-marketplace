@@ -18,7 +18,7 @@ Also apply any `{reviewer_rules}` block provided in your prompt — those are re
 
 When emitting a finding for **pattern conformance** (i.e., "this code doesn't follow project pattern X"):
 
-- **Default `certainty` is 70, not 95.** A pattern observed in one or two sibling files is suggestive, not proof of a project-wide rule. Verify it against more siblings and you may score 95.
+- **Default `certainty` is 70, not 95.** A pattern observed in one or two sibling files is suggestive, not proof of a project-wide rule. Verify it against more siblings and you may score 95. Siblings listed in a tool's baseline do not count (contract section 8).
 - Set `pattern_kind: "convention"` so the orchestrator's prevalence probe (G3) can adjust classification based on actual codebase prevalence.
 - Provide a `pattern_marker` — a grep-able string the orchestrator can use to count codebase prevalence. Example markers: `#[\\Override]`, `// Arrange`, `final readonly`, `::class =>`.
 

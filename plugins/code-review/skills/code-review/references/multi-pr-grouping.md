@@ -213,7 +213,7 @@ Reporting rule: tag every finding with `prs`. See agent-output-contract.md § 7.
 
 ### Step 4 — Context, once per unit
 
-- **4a / 4b:** gather once for the unit. Read rules from every directory any member touches.
+- **4a / 4b:** gather once for the unit. Load rules for every directory any member touches, parents included.
 - **4c, per PR:** fetch prior skill-authored reviews, inline comments and thread state for **each**
   member, and key `{prior_skill_findings}` by PR. Then apply Win 5 per PR, which yields the unit's
   `changed` set:

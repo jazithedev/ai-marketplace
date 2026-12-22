@@ -8,7 +8,7 @@ Multi-agent code review skill for Claude Code. Simulates JaziTheDev's (Krzysztof
 |---|---|
 | Scope analysis | Single reason for change — does the PR do one thing? |
 | Size analysis | Lines changed against discipline thresholds; suggested splits |
-| Project rules | Compliance with `CLAUDE.md` / `AGENTS.md` in the repo |
+| Project rules | Compliance with `CLAUDE.md` / `AGENTS.md`, the files they import and the configs that enforce them |
 | Bug & smell scan | Bugs, code smells, design issues |
 | Historical context | What `git log` / `git blame` tell us about the touched code |
 | Previous comments | Unaddressed feedback from earlier review rounds (PR mode only) |
