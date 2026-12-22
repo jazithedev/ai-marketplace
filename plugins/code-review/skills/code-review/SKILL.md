@@ -30,8 +30,9 @@ code-review/
     ├── jazi-review-patterns.md           # 58 personal review patterns
     ├── ddd-review-checklist.md           # DDD tactical & strategic checklist
     ├── ddd-expert-knowledge-base.md      # Canonical DDD reference (~54KB)
-    ├── consolidation-rules.md            # Finding aggregation rules (G1, G3, G4, G7, G8)
+    ├── consolidation-rules.md            # Finding aggregation rules (G1, G3, G4, G7, G8, G9, G10)
     ├── comment-style.md                  # How a comment body is written (S7, S8)
+    ├── project-rules-loading.md          # Project rules: parent files, imports, enforcing configs
     ├── multi-pr-grouping.md              # Several PRs: group by ticket, review each group at once
     ├── delta-re-review.md                # Head moved since our last review: review the delta, verify fixes
     ├── submitting-a-draft.md             # Reviewer asks to submit a pending draft: summary, threads, memory
@@ -178,7 +179,7 @@ Phase 1 ends here. **Size is already decided — `{size_verdict}` from Step 1. S
 
 Step 4 is **four** parallel collection passes:
 
-**4a. Project rules.** Use a Haiku agent to find and read CLAUDE.md / AGENTS.md files from the repository root and from directories touched by the changes. Collect these as `{rules}` for Agent 1.
+**4a. Project rules.** Use a Haiku agent to follow `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/project-rules-loading.md`. It collects every CLAUDE.md / AGENTS.md from the changed directories up to the repository root, follows their `@` imports, lists the configs that enforce the rules, and writes `{work_dir}/rules.md`. That file is `{rules}`. Pass its path to Agents 1, 2, 3, 5, 6, 7 and 8, and use it in Step 6.
 
 **4b. Reviewer auto-memory (G5).** Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/reviewer-memory-loading.md` and follow the load procedure to produce a `{reviewer_rules}` block. Encoding rule: replace `/` with `-` in the current working directory, prepend `~/.claude/projects/`, then read the resulting directory's `MEMORY.md` and every linked memory file. Filter to `type ∈ {feedback, user}`. Pass `{reviewer_rules}` to Agents 1, 5, 8 in Step 5. If `MEMORY.md` does not exist, the block is empty.
 
@@ -324,6 +325,10 @@ report the command and its output alongside the finding.
 `{source_ref}` is read-only for you. Never run `git update-ref`, never fetch into it, never delete
 it, and never delete `{work_dir}`. The orchestrator owns both and tears them down at the end.
 
+Project rules: {work_dir}/rules.md (only for agents whose row lists `{rules}`). Read it before you
+report a finding about naming, placement, structure or consistency, and follow section 8 of the
+output contract.
+
 {prior_review_brief}
 
 Diff to review: {work_dir}/pr.diff
@@ -338,14 +343,14 @@ Every agent additionally receives `{work_dir}` from Step 3, `{source_ref}` from 
 | Agent | File | Model | Needs | Notes |
 |-------|------|-------|-------|-------|
 | Agent A | `agents/scope-analysis.md` | **Haiku** | PR title, description, file list, diff, `{size_verdict}` | Scope verdict, plus the size exception. Was a separate Phase 1 pass |
-| Agent 1 | `agents/project-rules.md` | Sonnet | `{rules}` + `{reviewer_rules}` + diff | |
-| Agent 2 | `agents/bug-smell-scan.md` | Sonnet | diff | |
-| Agent 3 | `agents/historical-context.md` | **Haiku** | file list + `{base_ref}` + `{default_branch}` | Git log/blame summarisation, stacked-PR aware |
+| Agent 1 | `agents/project-rules.md` | Sonnet | `{rules}` + `{reviewer_rules}` + diff | Checks compliance; the others only avoid contradicting `{rules}` |
+| Agent 2 | `agents/bug-smell-scan.md` | Sonnet | diff + `{rules}` | |
+| Agent 3 | `agents/historical-context.md` | **Haiku** | file list + `{base_ref}` + `{default_branch}` + `{rules}` | Git log/blame summarisation, stacked-PR aware |
 | Agent 4 | `agents/previous-comments.md` | **Haiku** | PR number, repo, `{prior_skill_findings}` | **PR mode only** — skip entirely when the PR has zero reviews and zero comments; it has nothing to parse |
-| Agent 5 | `agents/code-documentation.md` | Sonnet | diff + `{reviewer_rules}` | |
-| Agent 6 | `agents/tactical-ddd.md` | Sonnet | diff | Reads its own references (on-demand) |
-| Agent 7 | `agents/strategic-ddd.md` | Sonnet | diff + `{reviewer_rules}` | Reads its own references (on-demand) |
-| Agent 8 | `agents/jazi-craftsmanship.md` | Sonnet | diff + `{reviewer_rules}` | Reads its own references |
+| Agent 5 | `agents/code-documentation.md` | Sonnet | diff + `{rules}` + `{reviewer_rules}` | |
+| Agent 6 | `agents/tactical-ddd.md` | Sonnet | diff + `{rules}` | Reads its own references (on-demand) |
+| Agent 7 | `agents/strategic-ddd.md` | Sonnet | diff + `{rules}` + `{reviewer_rules}` | Reads its own references (on-demand) |
+| Agent 8 | `agents/jazi-craftsmanship.md` | Sonnet | diff + `{rules}` + `{reviewer_rules}` | Reads its own references |
 
 #### Which agents to launch
 
@@ -393,6 +398,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/consolidation-rules.md
 5. **Cross-agent dedup with disagreement handling (G7 + G4-pre + G4)** — see Section A of `consolidation-rules.md`. Two findings dedup when location matches AND descriptions share Jaccard similarity ≥ 0.5 on token bigrams AND pattern matches. Then split disagreements by kind: a **factual** dispute (agents assert incompatible things about the repo) is settled by measuring it yourself per **G4-pre** and classifying once from the fact, with the measurement carried into the posted body — weakest-wins must not arbitrate a question that has a right answer. Only a genuine **severity** dispute falls through to G4: pick the weakest (QUESTION beats OPTIONAL beats MUST) and annotate the finding with the disagreement (shown only in the local preview). **Independent agreement raises `certainty`** — see Section A's convergence rule; three agents arriving at the same observation separately is evidence, not noise.
 5b. **Multi-PR group unit only — attribute and split per PR.** Run step 5b of `multi-pr-grouping.md` § Step 6: blame decides which PR owns a stacked line, cross-PR findings get one copy per involved PR, and sub-steps 6–12 then run **per PR**.
 6. **Pattern consolidation (G1)** — see Section B of `consolidation-rules.md`. Group remaining findings by `(pattern, classification)`. For any group with size ≥ 2 whose `suggested_fix` shapes are identical modulo identifier substitution, merge into a single finding anchored at the lowest (file, line). The merged body lists every location.
+6b. **Rule conflict check (G10)** — see Section B-bis of `consolidation-rules.md`. Check every finding that asks for a rename, a move, a new structure or consistency with other files against `{rules}` and the configs it lists. Drop a suggestion that would break a rule, and never count baselined files as precedent.
 7. **Prevalence calibration (G3)** — see Section C of `consolidation-rules.md`. For every finding with `pattern_kind: "convention"`, run a codebase-prevalence probe via `grep` against a structurally-similar file glob. Reclassify: ≥0.8 keep MUST, 0.5–0.8 downgrade to Optional, <0.5 drop. Skip the probe for `pattern_kind ∈ {bug, project-rule, memory}`.
 7b. **Memory-premise verification (G9)** — see Section C-bis of `consolidation-rules.md`. For every finding with `pattern_kind: "memory"` whose rule body asserts a **falsifiable claim about the codebase**, verify that claim before allowing `[Must]`. If the premise is false, downgrade to `[Optional]`, state both the rule and the contradicting measurement in the body, and raise a memory-correction candidate in Step 9. Memory rules that assert only a preference (no factual premise) are unaffected and keep their prevalence bypass.
 8. **Match existing PR review comments** (PR mode only). Fetch existing inline comments via `gh api repos/{owner}/{repo}/pulls/{pr}/comments`. For each remaining finding, check whether an existing comment already points at the same `file:line` and makes the same essential point. When it matches, **remove the finding from the Required / Suggestions / Questions buckets** and place it instead in a new **Existing Threads** bucket, recording:

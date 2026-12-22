@@ -14,6 +14,7 @@ The orchestrator runs these rules in order, on the in-memory findings list. Ther
 4. **Cross-agent dedup with disagreement handling** — see [Section A](#section-a--cross-agent-dedup-g7--g4) below. Runs over `survivors ∪ pending`; afterwards, any pending finding whose post-convergence `certainty` reached 80 rejoins the working set and the rest are dropped.
 4b. **Multi-PR group unit only — attribute and split per PR** — see `multi-pr-grouping.md` § Step 6, step 5b. Every sub-step below then runs once per PR, so a merged Locations list never spans two PRs.
 5. **Pattern consolidation** — see [Section B](#section-b--pattern-consolidation-g1) below.
+5b. **Rule conflict check** — see [Section B-bis](#section-b-bis--rule-conflict-check-g10) below.
 6. **Prevalence calibration** — see [Section C](#section-c--prevalence-calibration-g3) below.
 7. **Memory-premise verification** — see [Section C-bis](#section-c-bis--memory-premise-verification-g9) below.
 8. **Match existing PR threads** — pre-existing logic in `SKILL.md` Step 6 sub-step 8. Unchanged.
@@ -120,6 +121,39 @@ In production the same systemic issue (forgotten attribute, missing convention) 
 
 ---
 
+## Section B-bis — Rule conflict check (G10)
+
+A finding can be true and still give wrong advice. Example: "the 5 other classes in this folder have no
+`Controller` suffix, so drop it here". The count is right. But the project requires the suffix, CI
+enforces it, and the 5 classes are old violations in the tool's baseline. The author who follows the
+suggestion breaks the build.
+
+### Which findings to check
+
+Every finding whose fix renames, moves or restructures code, or asks for consistency with other files.
+Check it whatever its `pattern_kind`, classification or certainty: an `[Optional]` misleads too.
+
+### Steps
+
+1. **Search the rules.** Look in `{rules}` (`{work_dir}/rules.md`, from Step 4a) for a rule on the same subject. Then open the enforcing
+   configs that cover the file, and search them too.
+2. **Apply the suggested fix in your head.** Would the changed code still satisfy each rule found?
+3. **Check the precedent.** When the finding cites sibling files, search each baseline for them. A file
+   listed there for the same rule is a known violation, not an example to follow.
+
+| Result | Action |
+|--------|--------|
+| The fix would break a rule or a CI check | **Drop the finding.** Add it to the Step 7 obstacles with the rule and its path |
+| The rule requires what the finding asks for | Keep it, set `pattern_kind: "project-rule"` and cite the rule |
+| No rule found, but all cited siblings are baselined for the subject of the finding | Drop it: there is no precedent left |
+| No rule, and some or all siblings are not baselined for that subject | Recount without the baselined ones, then go to Section C |
+| No rule, and the finding cites no siblings | Keep it unchanged, then go to Section C |
+
+A **reviewer-memory** finding that conflicts with a project rule is not dropped silently. Leave it out
+of the review, and show the conflict in the Step 7 preview, so the reviewer can correct one of the two.
+
+---
+
 ## Section C — Prevalence calibration (G3)
 
 For every finding whose `pattern_kind == "convention"` (the agent emitted "your code violates project pattern X"), the orchestrator runs a cheap codebase-prevalence probe before classifying as MUST.
@@ -131,7 +165,7 @@ For every finding whose `pattern_kind == "convention"` (the agent emitted "your 
    - For a file at `src/Modules/<Mod>/Domain/ValueObject/X.php` → glob `src/Modules/*/Domain/ValueObject/*.php`.
    - For a test file under `Test/Domain/Repository/` → glob `src/Modules/*/Test/**/*.php`.
    - When no obvious sibling glob, skip the probe — leave the finding at the agent's classification.
-2. **Sample up to 10 files** from the glob via `ls` or `find`.
+2. **Sample up to 10 files** from the glob via `ls` or `find`. Leave out files that a baseline lists for the same rule (Section B-bis).
 3. **Count adherence.** For each sample, grep for the pattern marker (the agent should provide a `pattern_marker` string — e.g., `#[\\Override]`, `// Arrange`, `final readonly`). `prevalence = matches / total_sampled`.
 
 ### Classification mapping

@@ -199,3 +199,17 @@ line: 42                                    # numbered as in the file you read u
 
 - Scope and size still belong to one PR each. A ticket split across PRs is not a defect, so never
   report "these PRs together are too big".
+
+## 8. Check the project's rules before you suggest a convention
+
+This applies when your prompt names `{work_dir}/rules.md`. Before you report a finding about naming,
+placement, structure or consistency:
+
+1. **Search `rules.md`** for a rule on that subject, and open the enforcing configs it lists for the file.
+2. **Never suggest a fix that breaks a rule.** A documented rule or a CI check beats what the
+   neighbouring files do, and beats your own preference.
+3. **Do not count baselined files as precedent.** A baseline lists known violations. "The other classes
+   here do it differently" means nothing when those classes are in it.
+
+When you cite sibling files, say in `evidence` that you searched the baseline for them, or that no
+baseline exists. Agent 1 reports rule violations. The other agents use the rules only to avoid wrong advice.

@@ -6,7 +6,9 @@ read full files via `{source_ref}` rather than trusting the hunks or the working
 `certainty` and `materiality` as two separate axes, and verify a reviewer-memory rule's stated premise
 before demanding it. This file adds the dimension-specific checks on top of that contract.
 
-Review the diff against the project rules from CLAUDE.md/AGENTS.md files provided to you AND against any reviewer-memory rules in the `{reviewer_rules}` block of your prompt.
+Read `{work_dir}/rules.md` first: it holds the project's CLAUDE.md/AGENTS.md files, everything they import, and the list of configs that enforce them. Open a listed config when the PR adds, renames or moves code it covers.
+
+Review the diff against those project rules AND against any reviewer-memory rules in the `{reviewer_rules}` block of your prompt.
 
 ## What to Check
 

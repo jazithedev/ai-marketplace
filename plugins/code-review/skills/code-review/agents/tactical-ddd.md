@@ -23,7 +23,7 @@ Read only the matched section. If the lookup returns nothing relevant, proceed w
 
 ## Scope
 
-- Before flagging violations, scan sibling files in the same domain layer to understand established patterns — only flag deviations from BOTH canonical DDD AND the project's own conventions.
+- Before flagging violations, scan sibling files in the same domain layer to understand established patterns — only flag deviations from BOTH canonical DDD AND the project's own conventions. A sibling listed in a tool's baseline is a known violation, not a pattern (contract section 8).
 - Only review files that belong to domain-related layers (domain, entity, value object, aggregate, domain service, repository interface), plus **Application-layer Command and Query Handlers**. A handler is where domain logic leaks out of the domain, so it is always in scope.
 - Skip controllers, CLI commands, workers, infrastructure implementations, and config files.
 
