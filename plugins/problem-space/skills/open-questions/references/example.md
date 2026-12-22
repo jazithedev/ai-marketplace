@@ -28,8 +28,10 @@ What is wrong with it: question 1 is answered in the ticket (e-books only), and 
 > 2. Some publishers' licences don't allow holds. Should their e-books show "unavailable" instead of a waitlist?
 > 3. The ticket assumes 20 places per title, but nobody has set that number. What should it be, and is it the same for every title?
 > 4. How many waitlists can one patron be on at the same time?
-> 5. Holds expire after 3 days today. Should a waitlist offer use the same window or a shorter one? I suggest the same 3 days, so patrons get one rule for both.
-> 6. If the patron doesn't borrow in time, does the offer go to the next person automatically? I suggest yes, so copies don't sit idle. I'd also add this to the acceptance criteria; they don't cover it yet.
+> 5. Holds expire after 3 days today. Should a waitlist offer use the same window or a shorter one?
+>    - Suggestion: the same 3 days, so patrons get one rule for both.
+> 6. If the patron doesn't borrow in time, does the offer go to the next person automatically?
+>    - Suggestion: yes, so copies don't sit idle. I'd also add this to the acceptance criteria; they don't cover it yet.
 >
 > Non-blocking:
 >
@@ -40,6 +42,6 @@ What makes it work:
 - The opening sentence is written for this list, not reused.
 - Item 1 points to the ticket's open action point (notification channels) instead of repeating it.
 - Facts the reader needs, such as the 3-day hold window, sit inside the questions that need them, not in a block above the list.
-- Questions 5 and 6 carry a suggestion because today's behaviour points to one answer. Questions 2 to 4 have none: each answer is a product choice.
+- Questions 5 and 6 carry a suggestion, indented under the question so the two don't blur, because today's behaviour points to one answer. Questions 2 to 4 have none: each answer is a product choice.
 - Question 7 changes only wording and has a safe default, so it goes last under "Non-blocking:" and states that default.
 - Headings would each sit over one or two questions, so there are none. Nothing follows the list.

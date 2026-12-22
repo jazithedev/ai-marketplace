@@ -26,7 +26,7 @@ Use them in that order: analyse the problem, ask what is still open, then slice 
 - **Only what is truly open** — drops what the source already answers, what it already lists as open (action points, TBDs), what belongs to other work, and anything that can be looked up in code or docs
 - **Merged, not padded** — parts of one decision become one question; there is no target count, and "nothing is open" is a valid answer
 - **Reads like a person wrote it** — numbered, grouped only when long, no markers, owner tags or offers; facts from the code appear as short context inside the questions
-- **Suggests answers where the facts point to one** — a short "I suggest" remark inside the question, none where the answer is a product choice; say "no suggestions" to turn them off
+- **Suggests answers where the facts point to one** — an indented "Suggestion:" point under the question, none where the answer is a product choice; say "no suggestions" to turn them off
 - **Runs on request only** — when you ask for the questions, not on its own
 - **Asks who to mention before posting** — offers people named in the ticket's description and puts the chosen ones at the start of the comment
 

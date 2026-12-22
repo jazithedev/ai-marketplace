@@ -76,8 +76,8 @@ Blocking questions get no label or heading. Don't explain the classification any
 
 Read the finished list as if a colleague had written it. If anything looks generated, rewrite it.
 
-- No markers, labels, emoji, owner names, priority tags or "blocking" flags. A person signals what matters by the order. The only exception is the "Non-blocking:" paragraph from step 4.
-- Suggestions from step 6 sit inside their question, never in a separate section.
+- No markers, labels, emoji, owner names, priority tags or "blocking" flags. A person signals what matters by the order. The only exceptions are the "Non-blocking:" paragraph from step 4 and the "Suggestion:" prefix from step 6.
+- A suggestion from step 6 is an indented point under its question, never part of the question's text and never in a separate section.
 - Each question can be answered as written. When the options are known, name them. When a current value matters, state it in a short clause.
 - Use the reader's words, not code identifiers, unless the readers are engineers.
 - Put one sentence right before the questions, two only if really needed, saying the way a person would that you have questions. Write a new one each time, fitted to the work, never a fixed phrase. For example: "I went through the current code for this, and a few things still aren't clear to me:", "Before we pick this up, I'd like to check a couple of things:" or, for a single question, "One thing I'm not sure about:".
@@ -89,15 +89,17 @@ Add a suggested answer to a question when the facts point to one answer: the sou
 
 If the user says they don't want suggestions, leave them all out.
 
-Add the suggestion to the question it answers, as a short remark after the question, not as a separate block or paragraph:
+Keep the question and the suggestion apart, so the reader can tell what is asked from what is proposed. Put the suggestion under the question it answers, as one indented point that starts with "Suggestion:":
 
-> 5. If the patron doesn't borrow in time, does the offer go to the next person automatically? I suggest yes, so copies don't sit idle. I'd also add this to the acceptance criteria; they don't cover it yet.
+> 5. If the patron doesn't borrow in time, does the offer go to the next person automatically?
+>    - Suggestion: yes, so copies don't sit idle. I'd also add this to the acceptance criteria; they don't cover it yet.
 
-- Always write "I suggest". Never "Our suggestion", "We suggest" or "Recommendation:".
+- Always use the prefix "Suggestion:", in plain text. Never "I suggest", "Our suggestion" or "Recommendation:".
+- One point per question, at most. When a question has several parts, answer them all in that point.
 - Keep it to the choice and one reason. The question already holds the context.
-- If the answer sets behaviour the acceptance criteria don't cover yet, say in the same remark that it belongs in them. Skip this when the criteria already cover it or the answer changes nothing they describe.
+- If the answer sets behaviour the acceptance criteria don't cover yet, say in the same point that it belongs in them. Skip this when the criteria already cover it or the answer changes nothing they describe.
 - Don't suggest answers to the source's own open items. The reminder in item 1 only points to them.
-- On a non-blocking question, the default is not a suggestion and is always stated. If your suggestion is the default, write only the default. If it differs, write the "I suggest" remark and make the suggestion the default: "I suggest mentioning the title, so patrons can tell emails apart. Unless someone says otherwise, I'll go with that."
+- On a non-blocking question, the default is not a suggestion and is always stated. It stays in the question's text. If your suggestion is the default, write only the default. If it differs, leave the default out of the question and put it in the suggestion: "Suggestion: mention the title, so patrons can tell emails apart. Unless someone says otherwise, I'll go with that."
 
 Show the list in the chat and stop. Posting it anywhere is a separate request.
 
