@@ -9,6 +9,7 @@ A tone of voice for Claude. Every output is cut to the least text the reader nee
 - **Wins over other skills**: other skills decide which sections and facts exist; this voice decides how many words they get.
 - **Real cuts**: shortening existing text aims for 50% fewer words, and the before and after counts are reported in 1 line.
 - **Plain English**: short active sentences, common words, no idioms or AI-writing filler ("delve", "It's worth noting that").
+- **Complete sentences**: cuts facts, not grammar. One term per thing, short noun strings, the condition before the instruction, 1 instruction per sentence.
 - **Respects templates**: required sections stay, each within its budget. Code, commands, quotes and error messages are never changed.
 
 ## Installation
@@ -34,4 +35,4 @@ To switch it:
 
 ## Source / Attribution
 
-Written for this marketplace, informed by Alex Walters' [writing-editing-skill.md](https://github.com/alexwalters75/working_with_claude/blob/main/writing-editing-skill.md) and a company tone-of-voice guide with all company details removed. See [`skills/say-less/references/source.md`](skills/say-less/references/source.md).
+Written for this marketplace, informed by Alex Walters' [writing-editing-skill.md](https://github.com/alexwalters75/working_with_claude/blob/main/writing-editing-skill.md), a company tone-of-voice guide with all company details removed, and ideas from ASD-STE100 Simplified Technical English. See [`skills/say-less/references/source.md`](skills/say-less/references/source.md).
