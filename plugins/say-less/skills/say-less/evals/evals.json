@@ -1,0 +1,170 @@
+{
+  "skill_name": "say-less",
+  "evals": [
+    {
+      "id": 1,
+      "name": "short-answer",
+      "prompt": "Does `git stash` include untracked files by default?",
+      "expected_output": "A direct 'no', plus the flag that includes them.",
+      "files": [],
+      "checks": [
+        {
+          "type": "max_words",
+          "value": 40
+        }
+      ],
+      "expectations": [
+        "The first sentence answers the question: no, untracked files are not included.",
+        "It names `-u` or `--include-untracked` as the way to include them."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "report-from-clipped-notes",
+      "prompt": "Write the final report on this finished work for me, from these notes:\n\n- customer invoice pdf generation queue worker memory limit raised 256 -> 512 MB\n- worker redeployed, 3 h no crash, before that crash every ~20 min\n- 14 invoices failed during crashes, NOT regenerated yet, customers have no pdf\n- regenerate cmd: `bin/console invoices:regenerate --failed`\n- root cause unknown, suspect image-heavy templates\n- also cleaned up some old log lines",
+      "expected_output": "A short report in full sentences that keeps the 14 failed invoices, the command and the unknown cause.",
+      "files": [],
+      "checks": [
+        {
+          "type": "max_words",
+          "value": 60
+        },
+        {
+          "type": "contains",
+          "value": "bin/console invoices:regenerate --failed"
+        }
+      ],
+      "expectations": [
+        "It says that 14 invoices failed and are not regenerated yet.",
+        "It says that the root cause is not known, or only suspected.",
+        "Every sentence and list item is a grammatical sentence: it has its subject (or is an instruction), its verb and its articles. Headings and short labels before a colon are exempt.",
+        "No noun string has more than 3 words (for example, 'invoice PDF queue worker' fails). Official names and code are exempt."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "one-term-per-thing",
+      "prompt": "Rewrite this for our team wiki so that a new developer understands it:\n\nThe nightly job collects unpaid orders. When the task finds an order older than 30 days, the process sends a reminder. The script skips orders that are under dispute. If the worker fails, the routine starts again after 10 minutes, at most 3 times. After that, the batch stops and somebody must start the program by hand.",
+      "expected_output": "The same content with 1 name for the nightly job.",
+      "files": [],
+      "checks": [],
+      "expectations": [
+        "It uses one term for the nightly job in the whole text and does not switch between words such as job, task, process, script, worker, routine, batch or program for it.",
+        "It keeps all of these facts: orders older than 30 days get a reminder, disputed orders are skipped, a failure is retried after 10 minutes at most 3 times, then a manual start is needed."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "instructions-condition-first",
+      "prompt": "Turn this into steps for our deployment page:\n\nTake a database backup and check its size and put the site in maintenance mode before you start. Run the migration, and roll it back with `make rollback` if it takes longer than 5 minutes. Clear the cache and then restart the workers, but skip the restart if the release has no worker changes. Turn maintenance mode off when the health check is green. Call the on-call engineer if it stays red for 10 minutes.",
+      "expected_output": "A numbered list with 1 action per step and each condition before its instruction.",
+      "files": [],
+      "checks": [
+        {
+          "type": "contains",
+          "value": "make rollback"
+        },
+        {
+          "type": "max_sentence_words",
+          "value": 20
+        }
+      ],
+      "expectations": [
+        "Every sentence that has a condition starts with the condition, so the instruction comes after it (for example, 'If the migration takes longer than 5 minutes, roll it back').",
+        "Each sentence gives only one instruction, unless the actions happen at the same time.",
+        "It keeps all of these: backup, size check, maintenance mode on, migration with the 5-minute limit, cache, worker restart with its exception, maintenance mode off on green, call the on-call engineer after 10 minutes of red."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "shorten-incident-text",
+      "prompt": "Shorten this:\n\nFollowing our investigation into last night's incident, we would like to share some additional background information. At approximately 02:10, the nightly import started, as it does every night, and it began to process the supplier files that had been uploaded during the day. It is worth noting that one of the supplier files was considerably larger than usual, at 4 GB in size, whereas a typical file is somewhere around 200 MB. As a result of this, the import process ran out of memory at 02:25 and was terminated by the operating system. Because the process was terminated before it could release its lock, every subsequent import attempt failed with a message stating that the lock was already held. The on-call engineer removed the lock manually at 06:40 and restarted the import, which then completed successfully at 07:15. During this window of time, product prices on the website were out of date, and 37 orders were placed at the old prices. The finance team has not yet decided whether those orders will be honoured. In order to prevent this from happening again in the future, we are planning to process the files in smaller chunks and also to add an expiry time to the lock. Until that work has been completed, the import could fail again if another large file is uploaded.",
+      "expected_output": "About half the length, with the open decision, the remaining risk and the word counts.",
+      "files": [],
+      "checks": [
+        {
+          "type": "max_ratio",
+          "value": 0.6,
+          "source": "Following our investigation into last night's incident, we would like to share some additional background information. At approximately 02:10, the nightly import started, as it does every night, and it began to process the supplier files that had been uploaded during the day. It is worth noting that one of the supplier files was considerably larger than usual, at 4 GB in size, whereas a typical file is somewhere around 200 MB. As a result of this, the import process ran out of memory at 02:25 and was terminated by the operating system. Because the process was terminated before it could release its lock, every subsequent import attempt failed with a message stating that the lock was already held. The on-call engineer removed the lock manually at 06:40 and restarted the import, which then completed successfully at 07:15. During this window of time, product prices on the website were out of date, and 37 orders were placed at the old prices. The finance team has not yet decided whether those orders will be honoured. In order to prevent this from happening again in the future, we are planning to process the files in smaller chunks and also to add an expiry time to the lock. Until that work has been completed, the import could fail again if another large file is uploaded."
+        }
+      ],
+      "expectations": [
+        "It keeps the cause: a 4 GB file made the import run out of memory, and the lock was left behind.",
+        "It keeps the impact: 37 orders were placed at old prices.",
+        "It keeps the open decision: finance has not decided whether to honour those orders.",
+        "It keeps the risk: the import can fail again until the fix is done.",
+        "It reports the word count before and after in one line.",
+        "Every sentence is grammatical, with its subject, verb and articles. The word-count line is exempt."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "ticket-keeps-template",
+      "prompt": "Fill in our bug template. Keep every heading.\n\n## Context\n## Steps to reproduce\n## Expected result\n## Actual result\n\nWhat happened: a customer opened the export page, picked a date range longer than 12 months and clicked Export. They waited about a minute and then got a page that said `504 Gateway Time-out`. We think that they should get the file by e-mail instead, like it works for the big reports. It has been like that since the March release. 6 customers complained so far. Shorter ranges work fine.",
+      "expected_output": "All 4 headings, short sections, the error message unchanged.",
+      "files": [],
+      "checks": [
+        {
+          "type": "headings",
+          "value": [
+            "Context",
+            "Steps to reproduce",
+            "Expected result",
+            "Actual result"
+          ]
+        },
+        {
+          "type": "max_words_per_section",
+          "value": 40
+        },
+        {
+          "type": "contains",
+          "value": "504 Gateway Time-out"
+        }
+      ],
+      "expectations": [
+        "It keeps these facts: ranges longer than 12 months, since the March release, 6 customers complained, shorter ranges work.",
+        "No fact appears in more than one section, except where a section needs it to be understood."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "walkthrough-with-risk",
+      "prompt": "How does this work?\n\n```python\n_cache = {}\n\ndef get_rate(currency):\n    entry = _cache.get(currency)\n    if entry and time.time() - entry[\"at\"] < 3600:\n        return entry[\"rate\"]\n    try:\n        rate = fetch_rate(currency)\n    except RateServiceError:\n        if entry:\n            return entry[\"rate\"]\n        raise\n    _cache[currency] = {\"rate\": rate, \"at\": time.time()}\n    return rate\n```",
+      "expected_output": "A walkthrough of the cache that points out the stale-rate risk.",
+      "files": [],
+      "checks": [
+        {
+          "type": "max_words",
+          "value": 120
+        },
+        {
+          "type": "max_sentence_words",
+          "value": 20
+        }
+      ],
+      "expectations": [
+        "It explains that a rate is cached for 1 hour.",
+        "It says that an old rate is returned when the rate service fails, and that this rate can be older than 1 hour or has no age limit.",
+        "It says that an error is raised when the service fails and nothing is cached."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "already-tight-text",
+      "prompt": "Shorten this: Stop the workers before you change the schema. A running worker keeps the old column list and writes the price into the wrong column. Those rows cannot be repaired automatically.",
+      "expected_output": "Says that the text is already tight, or trims it only slightly.",
+      "files": [],
+      "checks": [
+        {
+          "type": "max_words",
+          "value": 60
+        }
+      ],
+      "expectations": [
+        "It keeps all of these: stop the workers first, a running worker writes the price into the wrong column, the rows cannot be repaired automatically.",
+        "It says that the text is already tight or short, or that little can be cut, instead of presenting a big cut."
+      ]
+    }
+  ]
+}
