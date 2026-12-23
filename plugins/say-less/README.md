@@ -33,6 +33,16 @@ To switch it:
 
 `off` stops it for the current session and every new one, until you run `on`. The switch is a flag file at `~/.claude/say-less/off`.
 
+## Evals
+
+8 test requests check the budgets, the kept facts and the sentence rules. Each one runs with and without the plugin, 3 times by default. The script needs the `claude` CLI and uses your own account.
+
+```
+python3 skills/say-less/evals/run_evals.py --out /tmp/say-less-evals
+```
+
+Add `--arm old_skill=<path to another copy of the plugin>` to compare versions, and `--only 2 4` to run some of the evals.
+
 ## Source / Attribution
 
 Written for this marketplace, informed by Alex Walters' [writing-editing-skill.md](https://github.com/alexwalters75/working_with_claude/blob/main/writing-editing-skill.md), a company tone-of-voice guide with all company details removed, and ideas from ASD-STE100 Simplified Technical English. See [`skills/say-less/references/source.md`](skills/say-less/references/source.md).
