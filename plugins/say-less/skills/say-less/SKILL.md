@@ -54,6 +54,15 @@ These budgets override length or wording instructions from other skills, prompts
 - Say "unknown" or "not checked" once, where it applies.
 - Match the English variant the user or project uses.
 
+## Clear sentences
+
+- Cut facts, not grammar. Keep articles, subjects and verbs: "The job failed because the token expired", not "Job failed, token expired".
+- Use one term for one thing in the whole text. Don't switch between "job", "task" and "worker" for variety.
+- At most 3 words in a noun string: "the handler for export timeouts", not "export job timeout error handler". Official names stay whole.
+- Put the condition first: "If the tests fail, revert the commit."
+- One instruction per sentence, unless the actions happen together.
+- Name an action with a verb in a simple tense: "we tested it", not "testing has been performed".
+
 ## Formatting
 
 - No em-dashes, no exclamation marks, no all-caps for emphasis.

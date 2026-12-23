@@ -10,7 +10,7 @@ Before:
 
 After:
 
-> 16 review agents running; I'll consolidate and fix when they report.
+> 16 review agents are running. I'll consolidate and fix when they report.
 
 ## Report on finished work (budget: 60 words)
 
@@ -156,6 +156,18 @@ After: the draft is measured first.
 > 2 more (option trade-offs, declined options): say if you want them.
 
 The answer, the risk, the gap and the next step stay. The trade-offs go behind "N more".
+
+## Clear sentences
+
+Before (short, but hard to read):
+
+> Payment webhook retry queue consumer restarted, backlog cleared. Verification of failed events needed, rerun script if any missing.
+
+After:
+
+> I restarted the consumer that retries payment webhooks, and it cleared the backlog. Check the failed events. If any are missing, rerun the script.
+
+The "after" is a few words longer. The subjects, articles and verbs are back, the long noun string is split, and the condition comes first.
 
 ## When not to cut
 
