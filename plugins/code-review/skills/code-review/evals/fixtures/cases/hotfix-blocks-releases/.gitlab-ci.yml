@@ -1,0 +1,20 @@
+stages: [test, deploy, publish]
+
+test:
+  stage: test
+  script: bin/check
+
+deploy-production:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_TAG
+  script: devops/deploy.sh
+
+publish-price-list:
+  stage: publish
+  rules:
+    - if: $CI_COMMIT_TAG
+  allow_failure: true
+  variables:
+    GIT_DEPTH: "0"
+  script: devops/publish-price-list.sh
