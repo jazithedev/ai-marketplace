@@ -39,6 +39,8 @@ code-review/
     └── reviewer-memory-loading.md        # Auto-memory load + write-back (G5, S3)
 ```
 
+The agent type that runs them is `${CLAUDE_PLUGIN_ROOT}/agents/reviewer.md` (Step 4, *Agent type*).
+
 Each agent reads only its own instructions + the reference files it needs. This keeps context focused and avoids agents loading prompts meant for other agents.
 
 ## Input & Mode Detection
@@ -177,9 +179,15 @@ Phase 1 ends here. **Size is already decided — `{size_verdict}` from Step 1. S
 
 ### Step 4: Gather project context
 
+**Agent type.** Start every agent in this skill with `subagent_type: "code-review:reviewer"`: the rules loader (4a), the review wave (Step 5) and the rewrite pass (Step 7). Pass `model` on each call, as the steps say. This type has only `Read` and `Bash`, and loads neither `CLAUDE.md` nor the saved memory. That cuts an agent's start-up context from about 59k tokens to about 5k, so what an agent needs must be in its prompt or in `{work_dir}`.
+
+If that type is not available, use `general-purpose` for all of them and list this under Obstacles Encountered: "Slim reviewer type unavailable, used general-purpose". Never drop an agent for this reason.
+
 Step 4 is **four** parallel collection passes:
 
 **4a. Project rules.** Use a Haiku agent to follow `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/project-rules-loading.md`. It collects every CLAUDE.md / AGENTS.md from the changed directories up to the repository root, follows their `@` imports, lists the configs that enforce the rules, and writes `{work_dir}/rules.md`. That file is `{rules}`. Pass its path to Agents 1, 2, 3, 5, 6, 7 and 8, and use it in Step 6.
+
+**Check that `{work_dir}/rules.md` exists and is not empty before Step 5.** If it is missing, stop the review and say why: agents have no other copy of the rules, so they would judge the PR without them and nobody would notice. A project without rules still gets a file, with "No project rules found" in it.
 
 **4b. Reviewer auto-memory (G5).** Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/reviewer-memory-loading.md` and follow the load procedure to produce a `{reviewer_rules}` block. Encoding rule: replace `/` with `-` in the current working directory, prepend `~/.claude/projects/`, then read the resulting directory's `MEMORY.md` and every linked memory file. Filter to `type ∈ {feedback, user}`. Pass `{reviewer_rules}` to Agents 1, 5, 8 in Step 5. If `MEMORY.md` does not exist, the block is empty.
 
@@ -295,7 +303,7 @@ gh api repos/{owner}/{repo}/pulls/{pr} --jq '.head.sha'
 
 ### Step 5: Launch all review agents in parallel
 
-Launch all agents in a **single message** so they run concurrently. In multi-PR mode this is one wave **per review unit**, and units run two at a time (see `multi-pr-grouping.md` § Scheduling). **Model selection is per-agent** — see the table below. In **local mode**, skip Agent 4.
+Launch all agents in a **single message** so they run concurrently, each with the agent type from Step 4. In multi-PR mode this is one wave **per review unit**, and units run two at a time (see `multi-pr-grouping.md` § Scheduling). **Model selection is per-agent** — see the table below. In **local mode**, skip Agent 4.
 
 Pattern-checking agents that produce structured output run on **Haiku** (cheaper, fast, sufficient for rule-matching). Judgement-heavy agents that reason about design, intent, and DDD concepts run on **Sonnet**.
 

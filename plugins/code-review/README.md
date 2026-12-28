@@ -19,6 +19,8 @@ Multi-agent code review skill for Claude Code. Simulates JaziTheDev's (Krzysztof
 
 They all run concurrently in one wave, so a review takes as long as its slowest agent rather than the sum. An agent is left out only when it is certain to have nothing to read — the DDD pair on a diff with no application code, history on files that are new in this PR — and every omission is listed under **Review Scope** in the preview, because a skipped agent that nobody declared is indistinguishable from one that found nothing.
 
+Every agent runs as `code-review:reviewer`, a slim agent type with only file reading and the shell. It does not load `CLAUDE.md` or saved memory by itself. The skill collects the project rules once and hands them over, and it stops if that file is missing.
+
 ## Modes
 
 - **PR mode** — `/code-review:code-review #123`, `/code-review:code-review 123`, or `/code-review:code-review https://github.com/org/repo/pull/123`. Fetches the PR via `gh`, reviews the diff, and posts inline comments — signed immediately when the verdict is a clean approval, otherwise left as a pending draft for you to submit.
@@ -86,4 +88,5 @@ When the author pushes after a review, the next run is a **delta re-review**. It
 
 - `gh` CLI authenticated against the target repo (PR mode)
 - `git` available locally
+- Claude Code 2.1.271 or later for the smallest start-up context
 - Repo with optional `CLAUDE.md` / `AGENTS.md` for project-rules checks
