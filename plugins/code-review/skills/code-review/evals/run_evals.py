@@ -13,7 +13,8 @@ A second model reads each report and decides whether it raises the known problem
 know which arm wrote the report. The reviewer works on a copy of the plugin without this folder,
 so it cannot read the answers.
 
-The exit code is 1 when the slim arm finds fewer problems than the old arm in total.
+The exit code is 2 when any run breaks. Otherwise it is 1 when the slim arm finds fewer problems
+than the old arm in total, and 0 when it does not.
 """
 
 import argparse
@@ -130,24 +131,32 @@ def claude(prompt: str, cwd: Path, *args: str, timeout: int) -> dict:
     return reply
 
 
-def transcript(session: str) -> tuple[str, dict]:
-    """The reviewer's report and its token use, from the transcript of the one agent it ran as."""
+def transcript(session: str, brief: str, model: str) -> tuple[str, dict]:
+    """The reviewer's report and its token use. Fails if the launcher changed the brief or the model."""
     files = list((Path.home() / ".claude/projects").glob(f"*/{session}/subagents/*.jsonl"))
     if len(files) != 1:
         raise RuntimeError(f"expected 1 reviewer in session {session}, found {len(files)}")
     meta = json.loads(files[0].with_suffix(".meta.json").read_text(encoding="utf-8"))
-    report, usage = "", {}
+    prompt, last_text, handback, usage = None, "", "", {}
     for line in files[0].read_text(encoding="utf-8").splitlines():
         entry = json.loads(line)
+        if entry.get("type") == "user" and prompt is None:
+            content = entry["message"]["content"]
+            prompt = content if isinstance(content, str) else "".join(part.get("text", "") for part in content)
         if entry.get("type") != "assistant":
             continue
         message = entry["message"]
+        if model not in message["model"]:
+            raise RuntimeError(f"the reviewer ran on {message['model']}, expected {model}")
         usage[message["id"]] = message["usage"]
         for block in message["content"]:
-            if block["type"] == "text" and len(block["text"]) > len(report):
-                report = block["text"]
+            if block["type"] == "text" and block["text"].strip():
+                last_text = block["text"]
             if block["type"] == "tool_use" and block["name"] == "SubagentHandback":
-                report = block["input"]["message"]
+                handback = block["input"]["message"]
+    if " ".join(brief.split()) not in " ".join((prompt or "").split()):
+        raise RuntimeError("the launcher changed the brief")
+    report = handback or last_text
     if not report:
         raise RuntimeError(f"the reviewer in session {session} wrote no report")
 
@@ -156,7 +165,9 @@ def transcript(session: str) -> tuple[str, dict]:
 
     turns = list(usage.values())
     return report, {"agent_type": meta["agentType"], "start_tokens": context(turns[0]),
-                    "total_tokens": context(turns[-1]) + turns[-1]["output_tokens"], "turns": len(turns)}
+                    "final_context": context(turns[-1]) + turns[-1]["output_tokens"],
+                    "processed_tokens": sum(context(turn) + turn["output_tokens"] for turn in turns),
+                    "turns": len(turns)}
 
 
 def judge(problem: str, report: str, model: str) -> dict:
@@ -181,7 +192,7 @@ def run(case: dict, arm: str, number: int, suite: dict, options: argparse.Namesp
             session = claude(launch, root / "repo", "--model", options.launcher, "--permission-mode", "auto",
                              "--plugin-dir", str(root / "plugin"), "--add-dir", str(root),
                              timeout=options.timeout)["session_id"]
-        report, use = transcript(session)
+        report, use = transcript(session, brief, case["model"])
         if use["agent_type"] != ARMS[arm]:
             raise RuntimeError(f"ran as {use['agent_type']}, expected {ARMS[arm]}")
         (folder / "report.md").write_text(report, encoding="utf-8")
@@ -205,7 +216,8 @@ def summary(results: list[dict], arms: list[str]) -> tuple[str, dict]:
     done = {arm: [r for r in results if r["arm"] == arm and "error" not in r] for arm in arms}
     found = {arm: sum(r["found"] for r in rows) for arm, rows in done.items()}
     lines.append("| **Found** | " + " | ".join(f"{found[a]} of {len(done[a])}" for a in arms) + " |")
-    for key, label in (("start_tokens", "Start-up tokens"), ("total_tokens", "Tokens per reviewer")):
+    for key, label in (("start_tokens", "Start-up context"), ("final_context", "Final context"),
+                       ("processed_tokens", "Tokens over all turns, cached included")):
         means = [f"{sum(r[key] for r in done[a]) // max(1, len(done[a])):,}" for a in arms]
         lines.append(f"| {label}, mean | " + " | ".join(means) + " |")
     return "\n".join(lines), found

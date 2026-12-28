@@ -17,6 +17,10 @@ You will receive: PR Title, PR Description, PR Diff Stats, PR Diff, and `{size_v
 size threshold already computed in Step 1 (`TARGET` / `ACCEPTABLE` / `MUST_SPLIT`). Do not
 recompute it.
 
+Read `{work_dir}/rules.md` too, but only for the project's own rules about PR scope, size, titles and
+descriptions. Where such a rule differs from `pr-discipline.md`, the project's rule wins. Leave every
+other rule to Agent 1.
+
 ## Analysis Steps
 
 1. Classify the PR into exactly one category: Feature, Bugfix, Refactor, Test, Config, Docs, Dependency

@@ -185,7 +185,7 @@ If that type is not available, use `general-purpose` for all of them and list th
 
 Step 4 is **four** parallel collection passes:
 
-**4a. Project rules.** Use a Haiku agent to follow `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/project-rules-loading.md`. It collects every CLAUDE.md / AGENTS.md from the changed directories up to the repository root, follows their `@` imports, lists the configs that enforce the rules, and writes `{work_dir}/rules.md`. That file is `{rules}`. Pass its path to Agents 1, 2, 3, 5, 6, 7 and 8, and use it in Step 6.
+**4a. Project rules.** Use a Haiku agent to follow `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/project-rules-loading.md`. It collects every CLAUDE.md / AGENTS.md from the changed directories up to the repository root, follows their `@` imports, lists the configs that enforce the rules, and writes `{work_dir}/rules.md`. That file is `{rules}`. Pass its path to Agents A, 1, 2, 3, 5, 6, 7 and 8, and use it in Step 6.
 
 **Check that `{work_dir}/rules.md` exists and is not empty before Step 5.** If it is missing, stop the review and say why: agents have no other copy of the rules, so they would judge the PR without them and nobody would notice. A project without rules still gets a file, with "No project rules found" in it.
 
@@ -350,7 +350,7 @@ Every agent additionally receives `{work_dir}` from Step 3, `{source_ref}` from 
 
 | Agent | File | Model | Needs | Notes |
 |-------|------|-------|-------|-------|
-| Agent A | `agents/scope-analysis.md` | **Haiku** | PR title, description, file list, diff, `{size_verdict}` | Scope verdict, plus the size exception. Was a separate Phase 1 pass |
+| Agent A | `agents/scope-analysis.md` | **Haiku** | PR title, description, file list, diff, `{size_verdict}`, `{rules}` | Scope verdict, plus the size exception. Was a separate Phase 1 pass |
 | Agent 1 | `agents/project-rules.md` | Sonnet | `{rules}` + `{reviewer_rules}` + diff | Checks compliance; the others only avoid contradicting `{rules}` |
 | Agent 2 | `agents/bug-smell-scan.md` | Sonnet | diff + `{rules}` | |
 | Agent 3 | `agents/historical-context.md` | **Haiku** | file list + `{base_ref}` + `{default_branch}` + `{rules}` | Git log/blame summarisation, stacked-PR aware |

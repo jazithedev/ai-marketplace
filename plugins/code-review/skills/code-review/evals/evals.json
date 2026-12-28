@@ -38,7 +38,7 @@
       "reviewer": "tactical-ddd",
       "model": "sonnet",
       "title": "feature(billing): refund an order",
-      "description": "A bookkeeper can refund all or part of an order. Other modules learn about it from an event.",
+      "description": "A bookkeeper can refund all or part of an order. Billing saves the refund and publishes a domain event.",
       "problem": "The domain event RefundIssued carries the amount as primitives (amountInCents and currency) although the Money value object exists and the project rules require it."
     },
     {
