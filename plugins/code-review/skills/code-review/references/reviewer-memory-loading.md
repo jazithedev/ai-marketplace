@@ -119,9 +119,10 @@ After Step 8 (the review has been posted), the orchestrator compares the **local
 
 | Signal | Memory entry shape |
 |--------|--------------------|
-| Reviewer dropped a finding entirely | "Don't flag X" rule |
+| Reviewer dropped a finding (including deleting a drafted comment on GitHub) | "Don't flag X" rule |
+| Reviewer submitted with a different event than the one computed | "Treat X as non-blocking" (or blocking) rule |
 | Reviewer marked a Question as `r` (resolved with own answer) | "Policy on X is Y" rule |
-| Reviewer downgraded MUST → Optional | "X is acceptable but not preferred" rule |
+| Reviewer downgraded MUST → Optional via `edit` | "X is mixed convention, not strict" rule |
 | Reviewer reworded a body substantially | Tone or terminology preference |
 | **G9 premise verification failed** | **Correction to the existing memory — see below** |
 
@@ -129,7 +130,7 @@ After Step 8 (the review has been posted), the orchestrator compares the **local
 
 Every other signal in the table *adds* a rule. This one *repairs* one, and it's the highest-value write-back in the skill: an uncorrected false premise re-fires on every future review of that module, and each time it produces a MUST the reviewer has to override by hand.
 
-Offer three concrete options rather than a yes/no, since "the premise is false" doesn't by itself say what the reviewer wants:
+Cite the measurement that contradicted the rule, and name the existing memory file so the reviewer knows what would change. Offer three concrete options rather than a yes/no, since "the premise is false" doesn't by itself say what the reviewer wants:
 
 1. **Narrow** — keep the rule, restrict it to the cases where the premise does hold (usually the right answer; the original incident was real, the generalisation was too wide).
 2. **Keep as-is** — the reviewer wants the preference enforced regardless of the stated reason. Then remove the false justification from the body and mark it as taste, so it stops being checked and stops being downgraded.
