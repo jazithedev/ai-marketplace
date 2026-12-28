@@ -111,8 +111,11 @@ Present the complete plan before touching the remote:
    (≤70-char verb-led summary after any `<TICKET>:` prefix), base.
 3. **Collective** (stack only) — branch name, and the note that its PR opens only after
    child 1 merges (re-run this skill to open it).
-4. **Base branch and provider**, including any fallback degradation.
-5. If `origin/<base>` has moved since the branch diverged, note it:
+4. **Merge danger and AI lines** — the exact text of both lines for each PR, per
+   `references/pull-request-template.md`, so the user can correct the judgement and the models
+   before they are published.
+5. **Base branch and provider**, including any fallback degradation.
+6. If `origin/<base>` has moved since the branch diverged, note it:
    *"base has moved N commits since you branched"* — informational, not a gate.
 
 The user may **merge groups** ("commits 1+2 as one PR"), rename branches/titles, downgrade a
@@ -153,8 +156,9 @@ step (collective PR opens on re-run after child 1 merges) — formats are in
 ## Important notes
 
 - ALWAYS create every PR as a **draft** (use the provider's draft semantics — never skip it).
-- NEVER add AI-attribution footers to any PR body (e.g. "🤖 Generated with Claude Code",
-  "Co-Authored-By: Claude") — bodies contain only the template's sections.
+- The template's `AI:` line is the only AI mention allowed, and only in PR bodies. NEVER add
+  AI-attribution footers (e.g. "🤖 Generated with Claude Code", "Co-Authored-By: Claude") to a
+  PR body, or any AI line to a commit.
 - NEVER force-push, amend, or reorder commits during this flow.
 - NEVER skip the Step 4 confirmation gate unless the user explicitly says otherwise.
 - NEVER touch the user's working branch in stack mode — it stays the local source of truth.

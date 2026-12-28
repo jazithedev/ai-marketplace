@@ -29,10 +29,15 @@ reviewers read small slices while the feature lands on the base branch in one at
   mismatch. A PR template the repo mandates — `.github/pull_request_template.md`, or a
   template section in `CONTRIBUTING.md` — overrides the plugin's own, and recent merged PRs
   are read too, since a repo's written template and its habits drift
-- **Template-driven bodies** — Responsibility / Side effects / Additional comments, filled
-  from the actual diff and commit messages. A body carries only what the diff cannot show: no
-  check-run results the pipeline already reports, and no inventory of what changed — or of
-  what didn't
+- **Template-driven bodies** — Responsibility / Summary / Side effects / Additional comments,
+  filled from the actual diff and commit messages. Summary is one small sketch of the key
+  point, left out when it adds nothing. Beyond it, a body carries only what the diff cannot
+  show: no check-run results the pipeline already reports, and no inventory of what changed —
+  or of what didn't
+- **Merge danger** — every PR says whether it is a one-way or two-way door, and its blast radius
+- **AI model line** — every PR names the models that wrote the solution and the PR, or says the
+  model is unknown. Footers and commit trailers stay banned
+- **Correctable before publishing** — the plan shows the merge danger and AI lines for each PR
 - **Safe by default** — every PR is a draft; never force-pushes, amends, reorders commits, or
   touches your working branch
 
