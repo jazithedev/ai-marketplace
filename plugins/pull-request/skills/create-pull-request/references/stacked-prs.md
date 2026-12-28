@@ -79,7 +79,8 @@ Then the provider's `create-draft-pr` operation:
   > Part of: `<TICKET>` collective (collective PR opens after this chain's first child
   > merges — re-run `/create-pull-request` to open it)
 
-  Resume mode later replaces that line with the real collective PR URL.
+  It goes above the merge danger and AI lines. Resume mode later replaces it with the real
+  collective PR URL.
 
 Cherry-picking onto a chain that contains all prior groups **in original order** is what keeps
 this conflict-free — that invariant is why reordering is forbidden.
@@ -120,8 +121,11 @@ prefix. Detect via the remote, not local state (a resume may happen in a fresh s
 ```bash
 git fetch origin
 git ls-remote --heads origin "task/<TICKET>-*"     # adjust to the resolved convention
-# provider operation: list-prs for the ticket
+# provider operation: list-prs for the ticket, widened to all states and including bodies
 ```
+
+The provider files list open PRs only. Resume also needs the merged children: the collective body
+links them and reuses their `AI:` lines.
 
 Then act on the state found:
 
@@ -134,7 +138,14 @@ Then act on the state found:
      - This is a collective PR; its code changes are reviewed in the related child PRs below.
      - Related PRs:
        - <child PR URLs, in chain order — including already-merged ones>
+     - <merge danger line>
+     - <AI line>
      ```
+
+     Both lines follow the format in `pull-request-template.md`. Judge merge danger over the
+     whole chain, including children not merged yet: this is the PR that reaches `<base>`, so one
+     one-way child makes it one-way. For the AI line, combine the solution models from the
+     children's `AI:` lines; if any child says unknown, add `and unknown`.
    - Backfill: `edit-pr-body` on every still-open child, replacing the pending
      `Part of:` line with `Part of: <collective PR URL>`.
 2. **Collective branch still equals `origin/<base>`** → nothing to open yet. Report the
