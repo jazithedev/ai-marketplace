@@ -328,8 +328,8 @@ if candidate.bucket == "inline":
         → Keep as fresh inline finding
 
 elif candidate.bucket == "general":
-    # Since v1.10.0 a general finding posts as its own comment on a fallback anchor (SKILL.md
-    # Step 8), so it is found in inline_index too. Bodies from earlier runs still fill general_index.
+    # Since v1.10.0 a general finding posts as its own comment on a fallback anchor
+    # (posting-review.md), so it is found in inline_index too. Bodies from earlier runs still fill general_index.
     prior_comments = first non-empty of inline_index.get(k, []) for k in keys
     if any(k in general_index for k in keys):
         # Case 4 — same rule already in an older review body; re-listing is noise
@@ -368,7 +368,7 @@ The same rule applies to additional locations in this PR:
 Rolling into this thread instead of opening a parallel one.
 ```
 
-No auto-generation notice on the reply (per SKILL.md — the notice lives only on top-level review bodies).
+No auto-generation notice on the reply (per `posting-review.md` — the notice lives only on top-level review bodies).
 
 ### Worked examples
 

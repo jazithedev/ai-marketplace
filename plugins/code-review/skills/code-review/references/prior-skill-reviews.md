@@ -10,7 +10,7 @@ In that case:
 2. If there are **author replies** on prior threads since the review was authored, fall through to **Re-review mode (S6)** to triage those replies.
 3. Otherwise, print `No changes since last review at <SHA> — skipping Phases 1 and 2.` and exit.
 
-**When the SHA differs, run a delta re-review, not a fresh one.** A prior skill review whose marker SHA is not the current head means the author pushed after that review — almost always to answer it. A fresh full review then re-raises what was already said, misses which fixes landed, and leaves the author's replies unanswered. Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/delta-re-review.md` and follow it: it adds `{work_dir}/delta.diff`, a `{prior_review_brief}` for every agent, and a fix status for each prior finding. The rest of the flow below still runs. `--force` skips this too and runs a plain full review.
+**When the SHA differs, run a delta re-review, not a fresh one.** A prior skill review whose marker SHA is not the current head means the author pushed after that review — almost always to answer it. A fresh full review then re-raises what was already said, misses which fixes landed, and leaves the author's replies unanswered. Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/delta-re-review.md` and follow it: it adds `{work_dir}/delta.diff`, a `{prior_review_brief}` for every agent, and a fix status for each prior finding. The rest of this file and the flow in `SKILL.md` from Step 4d on still run. `--force` skips this too and runs a plain full review.
 
 To skip the short-circuit and force a fresh run, the reviewer passes `--force` as the second argument: `/code-review:code-review <PR> --force`.
 

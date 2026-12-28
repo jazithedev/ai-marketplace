@@ -322,7 +322,7 @@ The `{reviewer_rules}` block is the output of Step 4b. Always pass it to the age
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/consolidation-rules.md` and apply the run order it specifies. Check first that `refs/pr/<PR>` still exists and fetch it again if not (Step 2) — the evidence replay below reads it. The high-level sequence:
 
-1. Collect all findings from all agents.
+1. Collect all findings from all agents. **A scope FAIL becomes a finding.** When Agent A returns `SCOPE_PASS: false`, add one `[Must]` general finding whose problem names the extra reasons for change and whose suggested fix is Agent A's `SUGGESTED_SPLITS`. Its signature is `scope:split`. Size is not posted at all.
 1b. **Evidence replay.** Gather every finding's `evidence.command` (see `references/agent-output-contract.md` § 5) into **one** shell batch and run it. Compare each result against the claimed `output`:
    - **Matches** → the finding's factual core is confirmed. Do not re-derive it later.
    - **Differs** → strip the claim to unverified and measure it yourself before classifying.
@@ -377,7 +377,7 @@ Now read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/preview-template.m
 **In PR mode**: compute the planned review event using the rule in Step 8 (`REQUEST_CHANGES` if any MUST or Question, otherwise `APPROVE`) and state it explicitly. The computed event then decides **how** the review reaches GitHub — the reviewer is not asked to confirm:
 
 - **`APPROVE`** → **post it yourself, immediately**, using the split format in Step 8. A clean review carries nothing for the reviewer to weigh, so stopping to ask buys nothing. Print the resulting `html_url` and continue to Step 9.
-- **anything else** (`REQUEST_CHANGES`, `COMMENT`) → **do not submit.** Create the review as a **pending draft** (Step 8, *Submitting a pending draft*) and hand it back for checking:
+- **anything else** (`REQUEST_CHANGES`, `COMMENT`) → **do not submit.** Create the review as a **pending draft** (`posting-review.md`, *Submitting a pending draft*) and hand it back for checking:
 
   ```
   Drafted as PENDING — {n} inline comments, {m} thread replies, planned status {event}: {reason it is not APPROVE}.

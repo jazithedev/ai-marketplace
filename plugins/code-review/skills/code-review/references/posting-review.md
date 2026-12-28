@@ -52,7 +52,7 @@ The first column has no heading and holds the coloured dot only: 🔴 for [Must]
 - the preview's closing Summary sentence
 - Confirmations of Existing Threads (those go inside the threads themselves, with no exception)
 
-**A scope FAIL becomes a finding.** When Agent A returns `SCOPE_PASS: false`, post one `[Must]` general finding whose problem names the extra reasons for change and whose suggested fix is Agent A's `SUGGESTED_SPLITS`. Its signature is `scope:split`. Size is not posted at all.
+**A scope FAIL is already a finding** by now (`SKILL.md` Step 6, sub-step 1). Size is not posted at all.
 
 **Multi-PR group unit:** the second line of the body names the PRs reviewed together — see `multi-pr-grouping.md` § Step 8. The marker line itself never changes.
 

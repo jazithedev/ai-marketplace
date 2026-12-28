@@ -1,10 +1,15 @@
 # Re-review Mode (S6)
 
+Before the first step, read two files next to this one:
+
+- `prior-skill-reviews.md`: run its `reviewThreads` query and build the thread map. Skip its Win 5 and delta re-review parts.
+- `posting-review.md`: it holds the API calls for replies and reviews.
+
 Triggered when the user runs `/code-review:code-review <PR> --since-last-review` or types something like "re-review thread N" or "re-review this PR's open threads".
 
 This mode skips Phases 1 and 2 entirely. It addresses author responses on the skill's prior review. When the author has also pushed new commits, the delta re-review (Step 4c, `references/delta-re-review.md`) is the better fit: it does this triage and also reviews the new code.
 
-# Algorithm
+## Algorithm
 
 1. Find the most recent skill-authored review using the marker line (see G8 in `references/consolidation-rules.md` § Section D).
 2. Fetch all reply threads on its inline comments:
@@ -41,7 +46,7 @@ This mode skips Phases 1 and 2 entirely. It addresses author responses on the sk
 
 5. Always show the planned action to the reviewer before applying it. Single combined prompt: `Re-review found N threads with author replies. Apply the planned actions? (yes/no/edit)`
 
-# When NOT to run
+## When NOT to run
 
 - If no prior skill-authored review exists on the PR, fall through to a regular review.
 - If every thread's last reply is from the skill itself (no author response yet), report "No new author responses since last review" and stop.
