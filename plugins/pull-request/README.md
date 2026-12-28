@@ -36,7 +36,8 @@ reviewers read small slices while the feature lands on the base branch in one at
   or of what didn't
 - **Merge danger** — every PR says whether it is a one-way or two-way door, and its blast radius
 - **AI model line** — every PR names the models that wrote the solution and the PR, or says the
-  model is unknown. You can correct it in the plan. Footers and commit trailers stay banned
+  model is unknown. Footers and commit trailers stay banned
+- **Correctable before publishing** — the plan shows the merge danger and AI lines for each PR
 - **Safe by default** — every PR is a draft; never force-pushes, amends, reorders commits, or
   touches your working branch
 

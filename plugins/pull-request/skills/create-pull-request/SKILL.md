@@ -111,8 +111,9 @@ Present the complete plan before touching the remote:
    (≤70-char verb-led summary after any `<TICKET>:` prefix), base.
 3. **Collective** (stack only) — branch name, and the note that its PR opens only after
    child 1 merges (re-run this skill to open it).
-4. **AI line** — the exact `AI:` line for the bodies, per `references/pull-request-template.md`
-   (per group if they differ), so the user can correct the models before it is published.
+4. **Merge danger and AI lines** — the exact text of both lines for each PR, per
+   `references/pull-request-template.md`, so the user can correct the judgement and the models
+   before they are published.
 5. **Base branch and provider**, including any fallback degradation.
 6. If `origin/<base>` has moved since the branch diverged, note it:
    *"base has moved N commits since you branched"* — informational, not a gate.
