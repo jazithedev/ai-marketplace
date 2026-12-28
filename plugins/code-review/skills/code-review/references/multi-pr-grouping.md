@@ -270,7 +270,8 @@ findings. Duplicates across agents are the same observation no matter which PR i
 3. **Re-anchor into the owner's own head.** The top-ref line number is not the owner's line number
    when later PRs moved code. Take the exact line text and find it in `refs/pr/<owner>:<file>`. If
    there is one match, use it. If there are several, take the one closest to blame's `orig-line`. If
-   there is none, or the line falls outside the owner's valid RIGHT-side set (Step 8), the finding
+   there is none, or the line falls outside the owner's valid RIGHT-side set (read `posting-review.md`,
+   *Validating that a line is in the diff*, now), the finding
    becomes that PR's **general finding**, prefixed with the top-ref location and posted on a fallback
    anchor (`posting-review.md`).
 4. **Cross-PR finding** (`prs` names two or more members, each with its own entry in

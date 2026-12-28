@@ -1,6 +1,6 @@
 # Posting the Review
 
-Read this at the start of Step 8, for a submitted review and for a pending draft alike. `SKILL.md` Step 8 holds the rule for the review event; everything else about posting is here.
+Read this at the start of Step 8, for a submitted review and for a pending draft alike. `SKILL.md` Step 7 decides between posting and drafting, and `SKILL.md` Step 8 holds the rule for the review event. The templates and API calls are here.
 
 The single-comment-dump approach is **not** what we want. GitHub already supports inline review comments — use them. A reviewer reading the PR should see each finding next to the code it's about, not have to scroll a wall of text and resolve file:line references mentally.
 
@@ -209,13 +209,12 @@ gh api repos/{owner}/{repo}/pulls/{pr}/reviews \
 - Report the computed event alongside the draft. It is the recommendation the reviewer acts on when they submit; it is not recorded on GitHub until they do.
 - Thread replies are added to the draft right after it is created (*Posting reactions and replies* below), so they publish together with it.
 - Keep the **draft record** for the rest of the session: review id and `PRR_…` node id, the body, each comment's id, badge and signature, the held reactions, `{threads_to_resolve}` and the computed event. `submitting-a-draft.md` lists the fields and compares against them.
-- If the reviewer later asks, in the same session, to submit or publish the draft — with or without their own changes — read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/submitting-a-draft.md` and follow it. It rebuilds the Summary table from what is left, submits, resolves the threads that are done, and collects memory signals from what the reviewer changed.
 
 ## Posting reactions and replies (Existing Threads bucket)
 
 These are separate API calls — not part of the batched review POST.
 
-**Keep them short.** A reply is one to three sentences of missing context: a clarification the author asked for, a new location for the same rule, an escalation, a withdrawal. It is not a second copy of the finding. A thread whose point was fixed gets no reply at all — it gets resolved (*submitting-a-draft.md*, or Re-review mode). A reply that raises a new point uses the badge and the `<!-- sig: … -->` marker like any finding (`comment-style.md` § 2), so the next run recognises it; a plain withdrawal or clarification carries neither.
+**Keep them short.** A reply is one to three sentences of missing context: a clarification the author asked for, a new location for the same rule, an escalation, a withdrawal. It is not a second copy of the finding. A thread whose point was fixed gets no reply at all — it gets resolved (*Resolving a thread* below). A reply that raises a new point uses the badge and the `<!-- sig: … -->` marker like any finding (`comment-style.md` § 2), so the next run recognises it; a plain withdrawal or clarification carries neither.
 
 **Order on a submitted review:**
 1. Reactions first (cheapest, idempotent on retry).
@@ -238,6 +237,12 @@ gh api -X POST "repos/{owner}/{repo}/pulls/{pr}/comments/{comment_id}/replies" \
 ```
 where `/tmp/reply-{comment_id}.json` is a JSON file you wrote with `Write` containing `{"body": "<markdown reply>"}`.
 
+**Resolving a thread:**
+```bash
+gh api graphql -f query='mutation($t: ID!) { resolveReviewThread(input: {threadId: $t}) { thread { isResolved } } }' -f t=<thread node id, PRRT_…>
+```
+On an auto-approved review, resolve every thread in `{threads_to_resolve}` right after the review POST succeeds. On a pending draft, resolve nothing yet (`delta-re-review.md` § 4).
+
 **Do not append the auto-generation notice to threaded replies or reactions.** The notice belongs on the top-level review body only.
 
 **Routing.** Reactions and replies go out on the same route the review itself took in Step 7:
@@ -255,7 +260,7 @@ where `/tmp/reply-{comment_id}.json` is a JSON file you wrote with `Write` conta
     -f r=<review node id, PRR_…> -f t=<thread node id, PRRT_…> -f b="$body"
   ```
 
-  The review node id is `node_id` in the draft POST's response; the thread id comes from the Step 4c map. The REST `/replies` endpoint above publishes at once and must not be used here.
+  The review node id is `node_id` in the draft POST's response; the thread id comes from the Step 4c map. If Step 4c built no map (no prior skill review), run the `reviewThreads` query in `prior-skill-reviews.md` now and build it. The REST `/replies` endpoint above publishes at once and must not be used here.
 
   **Reactions cannot be drafted** — GitHub publishes a reaction the moment it is sent. Hold them, list them in the hand-back message ("after you submit: 👍 on comments …"), and post them only when the reviewer submits through the skill (`submitting-a-draft.md`) or asks for them.
 - **Interactive gate** (reviewer asked to see it first) → the same `yes` / `no` / `edit` answer that approves the main review approves the planned reactions and replies. On `edit`, let the user strike specific entries (e.g., "drop the reply on comment X, react instead", "drop the react on comment Y entirely").

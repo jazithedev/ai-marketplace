@@ -1,6 +1,6 @@
 # Local Preview Template
 
-Read this in Step 7, after both pre-passes. Render the preview in exactly this shape.
+Read this in Step 7, after both pre-passes. Render the preview in this shape. Keep every extra section that `delta-re-review.md` or `multi-pr-grouping.md` adds.
 
 ```
 ## Code Review Results

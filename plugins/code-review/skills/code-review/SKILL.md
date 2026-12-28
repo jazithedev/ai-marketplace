@@ -322,7 +322,7 @@ The `{reviewer_rules}` block is the output of Step 4b. Always pass it to the age
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/consolidation-rules.md` and apply the run order it specifies. Check first that `refs/pr/<PR>` still exists and fetch it again if not (Step 2) — the evidence replay below reads it. The high-level sequence:
 
-1. Collect all findings from all agents. **A scope FAIL becomes a finding.** When Agent A returns `SCOPE_PASS: false`, add one `[Must]` general finding whose problem names the extra reasons for change and whose suggested fix is Agent A's `SUGGESTED_SPLITS`. Its signature is `scope:split`. Size is not posted at all.
+1. Collect all findings from all agents. **A scope FAIL becomes a finding.** When Agent A returns `SCOPE_PASS: false`, add one `[Must]` general finding whose problem names the extra reasons for change and whose suggested fix is Agent A's `SUGGESTED_SPLITS`. Its signature is `scope:split`. Give it `certainty: 100` and the general bucket. In a group unit, add one per failing PR with `prs: [N]`, and never merge them. Size is not posted at all.
 1b. **Evidence replay.** Gather every finding's `evidence.command` (see `references/agent-output-contract.md` § 5) into **one** shell batch and run it. Compare each result against the claimed `output`:
    - **Matches** → the finding's factual core is confirmed. Do not re-derive it later.
    - **Differs** → strip the claim to unverified and measure it yourself before classifying.
@@ -400,12 +400,9 @@ Now read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/preview-template.m
 
 ### Step 8: Post the review (PR mode)
 
-**Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/posting-review.md` now, before you build any payload.** It holds the exact body and comment templates, the diff-line validation, the anchors for general findings, the API calls for a submitted review and for a pending draft, and the error handling. In short:
+**Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/posting-review.md` now, before you build any payload.** It holds the exact body and comment templates, the diff-line validation, the anchors for general findings, the API calls for a submitted review and for a pending draft, and the error handling.
 
-- **Inline finding**: its `file:line` is in the diff → an inline comment on that line.
-- **General finding**: anything else → its own comment on a fallback anchor, never text in the top-level body.
-- **Existing Threads**: already raised by someone → a 👍 or a short reply inside that thread.
-- The top-level body holds only the marker line and the Summary.
+**If the reviewer later asks to submit or publish a draft**, with or without their own changes, read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/submitting-a-draft.md` and follow it.
 
 #### Choosing the review event
 
@@ -439,7 +436,7 @@ Memory write-back is **optional** — skipping it doesn't break anything; the re
 
 ## Re-review mode (S6)
 
-Triggered when the user runs `/code-review:code-review <PR> --since-last-review` or types something like "re-review thread N" or "re-review this PR's open threads". Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/re-review-mode.md` and follow it instead of Phases 1 and 2.
+Triggered when the user runs `/code-review:code-review <PR> --since-last-review` or types something like "re-review thread N" or "re-review this PR's open threads", and when Win 5 (Step 4c) finds author replies on an unchanged PR. Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/re-review-mode.md` and follow it instead of Phases 1 and 2.
 
 ---
 

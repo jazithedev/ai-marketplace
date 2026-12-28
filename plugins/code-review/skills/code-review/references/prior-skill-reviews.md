@@ -7,7 +7,7 @@ Read this in Step 4c when the PR already carries a review this skill wrote. It d
 In that case:
 
 1. If that most recent skill-authored review is still `PENDING`, it is an unsubmitted draft from an earlier run. Print `A review drafted at <SHA> is still pending your submission — https://github.com/{owner}/{repo}/pull/{pr}/files` and exit. Do not start a second one: GitHub allows one pending review per user per PR, and the existing draft may already carry the reviewer's own edits.
-2. If there are **author replies** on prior threads since the review was authored, fall through to **Re-review mode (S6)** to triage those replies.
+2. If there are **author replies** on prior threads since the review was authored, read `re-review-mode.md` in this folder and follow it (**Re-review mode, S6**) to triage those replies.
 3. Otherwise, print `No changes since last review at <SHA> — skipping Phases 1 and 2.` and exit.
 
 **When the SHA differs, run a delta re-review, not a fresh one.** A prior skill review whose marker SHA is not the current head means the author pushed after that review — almost always to answer it. A fresh full review then re-raises what was already said, misses which fixes landed, and leaves the author's replies unanswered. Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/delta-re-review.md` and follow it: it adds `{work_dir}/delta.diff`, a `{prior_review_brief}` for every agent, and a fix status for each prior finding. The rest of this file and the flow in `SKILL.md` from Step 4d on still run. `--force` skips this too and runs a plain full review.
