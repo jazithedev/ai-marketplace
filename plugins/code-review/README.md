@@ -90,3 +90,11 @@ When the author pushes after a review, the next run is a **delta re-review**. It
 - `git` available locally
 - Claude Code 2.1.271 or later for the smallest start-up context
 - Repo with optional `CLAUDE.md` / `AGENTS.md` for project-rules checks
+
+## Evals
+
+`skills/code-review/evals/run_evals.py` checks that the slim agent type finds as many known problems as `general-purpose`. It runs 6 small changes to an invented shop project, each with 1 known problem. A full run uses about 1 million tokens:
+
+```bash
+python3 skills/code-review/evals/run_evals.py --out /tmp/code-review-evals
+```

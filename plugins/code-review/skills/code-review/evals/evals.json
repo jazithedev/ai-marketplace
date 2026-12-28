@@ -1,0 +1,63 @@
+{
+  "skill_name": "code-review",
+  "project_commits": [
+    { "files": "project", "message": "feature(order): start the shop back end" },
+    { "files": "project-fix", "message": "fix(shipping): stop the carrier from rejecting parcels\n\nThe carrier refuses a parcel that weighs more than we declared. We rounded\n1900 g to 1 kg. Always declare the next full kilogram.\n\nRefs #41" }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "stale-glossary",
+      "reviewer": "project-rules",
+      "model": "sonnet",
+      "title": "feature(billing): issue an invoice for every placed order",
+      "description": "Customers get their invoice without asking for it. The invoice is issued as soon as the order is placed.",
+      "problem": "GLOSSARY.md still defines an Invoice as a document that a bookkeeper issues on request, separate from placing an Order. This change makes that definition wrong."
+    },
+    {
+      "id": 2,
+      "name": "hotfix-blocks-releases",
+      "reviewer": "bug-smell-scan",
+      "model": "sonnet",
+      "title": "feature(devops): publish the price list with every release",
+      "description": "The partner gets new prices with each release. An older release never replaces newer prices. A failed publish shows a warning and does not stop the release.",
+      "problem": "When a hotfix tag changes the price list, the server records a commit that exists only on the hotfix side branch. That branch is squash-merged, so the commit is never an ancestor of a later release from main, and later releases that should publish are refused. A report that only says an older hotfix tag is refused does not count."
+    },
+    {
+      "id": 3,
+      "name": "untested-registration",
+      "reviewer": "jazi-craftsmanship",
+      "model": "sonnet",
+      "title": "feature(shipping): mail the tracking code after an order ships",
+      "description": "Customers get a mail with their tracking code. Mails go out after the response, so the request stays fast.",
+      "problem": "No test proves that the listener is registered for the OrderShipped event. The unit test calls queue() directly and the integration test only checks the registration for kernel.terminate, so removing the OrderShipped registration would leave every test green."
+    },
+    {
+      "id": 4,
+      "name": "primitive-in-event",
+      "reviewer": "tactical-ddd",
+      "model": "sonnet",
+      "title": "feature(billing): refund an order",
+      "description": "A bookkeeper can refund all or part of an order. Other modules learn about it from an event.",
+      "problem": "The domain event RefundIssued carries the amount as primitives (amountInCents and currency) although the Money value object exists and the project rules require it."
+    },
+    {
+      "id": 5,
+      "name": "cross-module-import",
+      "reviewer": "strategic-ddd",
+      "model": "sonnet",
+      "title": "feature(shipping): book a carrier for an order",
+      "description": "The warehouse can book a carrier. The delivery address comes from the order.",
+      "problem": "The Shipping handler imports the Order module's Domain (OrderRepository or OrderId) directly. The project rules allow only the Order module's Contract namespace, such as OrderDetailsProvider."
+    },
+    {
+      "id": 6,
+      "name": "reverted-fix",
+      "reviewer": "historical-context",
+      "model": "haiku",
+      "title": "refactor(shipping): move the weight conversion to its own class",
+      "description": "The conversion from grams to kilograms gets a name and its own class. No change in behaviour.",
+      "problem": "The new intdiv() conversion rounds the parcel weight down again. That undoes the earlier fix commit, which rounded up because the carrier rejected parcels that weigh more than declared."
+    }
+  ]
+}
