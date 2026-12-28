@@ -272,7 +272,7 @@ findings. Duplicates across agents are the same observation no matter which PR i
    there is one match, use it. If there are several, take the one closest to blame's `orig-line`. If
    there is none, or the line falls outside the owner's valid RIGHT-side set (Step 8), the finding
    becomes that PR's **general finding**, prefixed with the top-ref location and posted on a fallback
-   anchor (SKILL.md Step 8).
+   anchor (`posting-review.md`).
 4. **Cross-PR finding** (`prs` names two or more members, each with its own entry in
    `locations_by_pr` — see `agent-output-contract.md` § 7): emit **one copy per involved PR**, anchored at that PR's own line. Each body names the counterpart:
    `Related: #13 \`src/Foo/Handler.php:42\``. Classify **per copy**: a PR in `fix_lands_on`, whose code has to

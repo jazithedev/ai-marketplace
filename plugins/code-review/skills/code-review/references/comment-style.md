@@ -4,7 +4,7 @@ How to write the body of a review comment. Read this in Step 7 (building the pre
 (posting), before you write a single comment body.
 
 Everything here applies to **inline comments**, and to **general findings**, which post as their own
-comments on a fallback anchor (SKILL.md Step 8, *Anchoring a general finding*) — those are the same
+comments on a fallback anchor (`posting-review.md`, *Anchoring a general finding*) — those are the same
 findings, they only failed the diff-line check. It does not apply to the Summary table or Reasons for
 change in the review body, which are not findings; those still follow the plain-English rules in
 Section 3.

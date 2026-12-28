@@ -58,7 +58,7 @@ gh api -X POST repos/{owner}/{repo}/pulls/{pr}/reviews/{review_id}/events -f eve
 
 ## 4. Post the held reactions
 
-Now that the review is public, post each held reaction (Step 8, *Reaction*). Skip any whose finding the reviewer removed.
+Now that the review is public, post each held reaction (`posting-review.md`, *Reaction*). Skip any whose finding the reviewer removed.
 
 ## 5. Resolve the threads that are done
 

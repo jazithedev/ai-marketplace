@@ -12,36 +12,9 @@ Every finding must be classified as **[Must]** (blocks merge), **[Optional]** (s
 
 ## Skill Structure
 
-```
-code-review/
-├── SKILL.md                              ← You are here (orchestrator)
-├── agents/                               ← One file per review agent
-│   ├── scope-analysis.md                 # Agent A — PR scope + size discipline, description-vs-diff
-│   ├── project-rules.md                  # Agent 1 — CLAUDE.md/AGENTS.md + reviewer-memory rules
-│   ├── bug-smell-scan.md                 # Agent 2 — Bugs & design smells
-│   ├── historical-context.md             # Agent 3 — Git history + stacked-PR awareness
-│   ├── previous-comments.md              # Agent 4 — Unaddressed PR feedback + prior skill reviews
-│   ├── code-documentation.md             # Agent 5 — Comment & doc quality
-│   ├── tactical-ddd.md                   # Agent 6 — Tactical DDD
-│   ├── strategic-ddd.md                  # Agent 7 — Strategic DDD & modules
-│   └── jazi-craftsmanship.md             # Agent 8 — Jazi's personal patterns
-└── references/                           ← Loaded by agents or orchestrator as needed
-    ├── pr-discipline.md                  # PR scope/size rules
-    ├── jazi-review-patterns.md           # 58 personal review patterns
-    ├── ddd-review-checklist.md           # DDD tactical & strategic checklist
-    ├── ddd-expert-knowledge-base.md      # Canonical DDD reference (~54KB)
-    ├── consolidation-rules.md            # Finding aggregation rules (G1, G3, G4, G7, G8, G9, G10)
-    ├── comment-style.md                  # How a comment body is written (S7, S8)
-    ├── project-rules-loading.md          # Project rules: parent files, imports, enforcing configs
-    ├── multi-pr-grouping.md              # Several PRs: group by ticket, review each group at once
-    ├── delta-re-review.md                # Head moved since our last review: review the delta, verify fixes
-    ├── submitting-a-draft.md             # Reviewer asks to submit a pending draft: summary, threads, memory
-    └── reviewer-memory-loading.md        # Auto-memory load + write-back (G5, S3)
-```
-
-The agent type that runs them is `${CLAUDE_PLUGIN_ROOT}/agents/reviewer.md` (Step 4, *Agent type*).
-
-Each agent reads only its own instructions + the reference files it needs. This keeps context focused and avoids agents loading prompts meant for other agents.
+- `agents/`: one instruction file per review agent (table in Step 5). An agent reads only its own file and the references it names.
+- `references/`: loaded at the moment a step names them. **When a step says to read a reference, read it then, in full, before you do that step.** It holds rules that this file does not repeat.
+- `${CLAUDE_PLUGIN_ROOT}/agents/reviewer.md`: the agent type that runs every agent (Step 4, *Agent type*).
 
 ## Input & Mode Detection
 
@@ -87,7 +60,7 @@ gh pr view <PR> --json files --jq '.files[].path'
 
 **Stop on a merged PR.** If `state` is `MERGED`, do not review it. Print `PR #<PR> was merged at <mergedAt> into <baseRefName> — not reviewing it. Say so explicitly if you want a review anyway.` and exit, before Step 2. A merged PR is merged whatever its base: one merged into a collective or stacked branch counts too. Review it only when the reviewer asked for it explicitly ("review it even though it's merged"); a bare PR number or URL is not such a request. In multi-PR mode, drop each merged PR from the set with the same line, and review the rest.
 
-`gh pr diff` accepts neither `--stat` nor `--name-only` — both belong to `git diff`. The line-count totals come from the `additions` / `deletions` / `changedFiles` fields on `gh pr view --json` above, and the file list comes from that same call's `files` array. Verify any `gh` flag before writing it into this file: an invalid one fails loudly here, but the same mistake inside a `--jq` filter fails silently (see Step 8).
+`gh pr diff` accepts neither `--stat` nor `--name-only` — both belong to `git diff`. The line-count totals come from the `additions` / `deletions` / `changedFiles` fields on `gh pr view --json` above, and the file list comes from that same call's `files` array. Verify any `gh` flag before writing it into this file: an invalid one fails loudly here, but the same mistake inside a `--jq` filter fails silently (see `posting-review.md`, *Validating that a line is in the diff*).
 
 In **local mode**: use `git diff HEAD` and `git diff HEAD --name-only` instead. Infer purpose from branch name and commit messages.
 
@@ -131,7 +104,7 @@ A named ref is deliberate — `FETCH_HEAD` is overwritten by any concurrent fetc
 git rev-parse --verify -q refs/pr/<PR> >/dev/null || git fetch origin refs/pull/<PR>/head:refs/pr/<PR>
 ```
 
-**In zsh, brace the variable before a colon.** `git show $ref:path` does not do what it says: zsh reads `:r` as a modifier, removes everything after the last `.` of `$ref`, and the command fails or reads the wrong object. Write `git show "${ref}:path"`. The same applies to every `$var:…` in this file's recipes.
+**In zsh, brace the variable before a colon.** `git show $ref:path` does not do what it says: zsh reads `:r` as a modifier, removes everything after the last `.` of `$ref`, and the command fails or reads the wrong object. Write `git show "${ref}:path"`. The same applies to every `$var:…` in this skill's recipes.
 
 **Tear it down after Step 9** so the reviewer's repo is left as it was found — the ref and the Step 3 workspace together:
 
@@ -198,54 +171,11 @@ gh api repos/{owner}/{repo}/pulls/{pr}/reviews --paginate \
   --jq '.[] | select(.body | startswith("_This code review was made automatically by Krzysztof Trzos Code Review AI Skill")) | {id, body}'
 ```
 
-**Win 5 — short-circuit when nothing relevant has changed.** Before fetching inline comments, parse the most recent skill-authored review's marker line. If it carries a SHA marker and that SHA equals the current PR `headRefOid` AND the memory mtime equals the current `~/.claude/projects/<encoded_cwd>/memory/MEMORY.md` mtime (if it exists), then the diff and the reviewer-memory rules are both unchanged since the prior review.
+If there is no match, `{prior_skill_findings}` is empty: go on to 4d. **If there is at least one, read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/prior-skill-reviews.md` now and follow it before 4d.** It holds:
 
-In that case:
-
-1. If that most recent skill-authored review is still `PENDING`, it is an unsubmitted draft from an earlier run. Print `A review drafted at <SHA> is still pending your submission — https://github.com/{owner}/{repo}/pull/{pr}/files` and exit. Do not start a second one: GitHub allows one pending review per user per PR, and the existing draft may already carry the reviewer's own edits.
-2. If there are **author replies** on prior threads since the review was authored, fall through to **Re-review mode (S6)** to triage those replies.
-3. Otherwise, print `No changes since last review at <SHA> — skipping Phases 1 and 2.` and exit.
-
-**When the SHA differs, run a delta re-review, not a fresh one.** A prior skill review whose marker SHA is not the current head means the author pushed after that review — almost always to answer it. A fresh full review then re-raises what was already said, misses which fixes landed, and leaves the author's replies unanswered. Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/delta-re-review.md` and follow it: it adds `{work_dir}/delta.diff`, a `{prior_review_brief}` for every agent, and a fix status for each prior finding. The rest of the flow below still runs. `--force` skips this too and runs a plain full review.
-
-To skip the short-circuit and force a fresh run, the reviewer passes `--force` as the second argument: `/code-review:code-review <PR> --force`.
-
-Parsing the marker:
-```bash
-# Body's first line, e.g.: "_This code review was made automatically by Krzysztof Trzos Code Review AI Skill at 350074b6 (memory 1715701234)._"
-prior_sha=$(echo "$body" | head -1 | grep -oP 'at \K[a-f0-9]+')
-prior_mtime=$(echo "$body" | head -1 | grep -oP 'memory \K[0-9]+')
-```
-
-A marker line without `at <SHA>` was produced by v1.0.3 or earlier — treat as "no SHA captured" and run the full review normally.
-
-For each match, fetch its inline comments via `gh api repos/{owner}/{repo}/pulls/{pr}/comments --paginate` filtered to `pull_request_review_id == <review_id>`. Also fetch each review thread's **resolved state, outdated state and node id** via GraphQL — REST exposes none of the three on inline comments:
-
-```bash
-gh api graphql -F owner={owner} -F repo={repo} -F pr={pr} -f query='
-  query($owner: String!, $repo: String!, $pr: Int!) {
-    repository(owner: $owner, name: $repo) {
-      pullRequest(number: $pr) {
-        reviewThreads(first: 100) {
-          nodes {
-            id
-            isResolved
-            isOutdated
-            comments(first: 50) { nodes { databaseId } }
-          }
-        }
-      }
-    }
-  }'
-```
-
-Build a `comment_id -> {thread_id, resolved, outdated}` map (every comment in a thread inherits its state). `outdated` matters as much as `resolved`: GitHub folds an outdated thread away on both tabs, so a reply added there is easy to miss (Section D, *Outdated threads*). `thread_id` is what the resolve and reply mutations take.
-
-**GraphQL node ids carry a type prefix — do not mix them up.** `PRR_…` is a review, `PRRT_…` is a review thread, `PRRC_…` is a review comment. A thread mutation given a `PRR_` id fails with `NOT_FOUND` and writes nothing, which is safe but costs a retry.
-
-Additionally, parse each prior skill-authored review's body for `## General Findings` entries (reviews from before v1.10.0 carry them; newer ones post every finding as its own comment) — see `agents/previous-comments.md` § Skill-self-detection for the parsing rules.
-
-Build the `{prior_skill_findings}` object with both `inline` and `general` collections — see `references/consolidation-rules.md` Section D for the exact shape. Pass it to Agent 4.
+- **Win 5**, the short-circuit. It ends the run when neither the head SHA nor the reviewer memory changed since that review. A second argument `--force` skips it: `/code-review:code-review <PR> --force`.
+- The switch to a **delta re-review** when the author pushed after that review.
+- The thread map (`comment_id -> {thread_id, resolved, outdated}`) that Steps 6 and 8 use, and `{prior_skill_findings}` for Agent 4.
 
 **4d. Stacked-PR detection (S4).** Look at `baseRefName` from Step 1. If it is NOT in `{main, master, develop, production}`, this is a stacked PR. Pass `{base_ref}` and `{default_branch}` to Agent 3 so it can run `git log <default_branch>..<base_ref>` and surface conventions established in earlier stack PRs.
 
@@ -434,51 +364,7 @@ Each finding leaving Step 6 has the shape described at the bottom of `references
 
 Before rendering the local preview, run two pre-passes:
 
-**Pre-pass 7A — Shape each body into a readable comment (S5, batched).**
-
-Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/comment-style.md` before running this pass. Agents hand you a finding as one block of argument, which is the right shape for an agent and the wrong shape for a reader. This pass turns each one into the four parts the reader actually uses, and rewrites the prose so a developer whose first language is not English understands it on one pass.
-
-For each finding:
-- If G1 appended a `Locations to fix:` list to `body`, **remove it before splitting**. It is an instruction, not an argument, and it renders outside the fold from the finding's `consolidated_locations` array. Left in `body` it would be folded away, which `comment-style.md` § 2 forbids.
-- Split the remaining `body` into **`problem`** and **`why`**. `comment-style.md` § 2 sets what belongs in each and how long the problem may run; it is the only place those limits are written, so they cannot drift from the guide.
-- Rewrite both under the plain-English rules in `comment-style.md` § 3.
-- Return `suggested_fix` as well. Keep it as code wherever code says it, and compress a block over 10 lines with `// …`. It renders outside the fold, so its length is what the reader pays.
-- Set `why` to `null` when it would only restate the problem or the fix. An empty fold is worse than no fold.
-- The posted comment has no subject line. The finding's `description` is passed in as `subject` only as a guide: the first sentence of `problem` must state that same finding (a `[Question]`: ask the question), because the badge is followed directly by it. Nothing may be dropped on the grounds that the subject already says it — the author never sees the subject.
-
-**This pass restructures; it does not compress.** Every file path, identifier, number, measurement and quoted string in the input body must still appear in the output, most of it inside `why`. Do not compress bodies by a percentage. That deletes exactly the evidence an author needs when they push back on a finding. The reading burden is solved by folding the argument away, not by throwing it out, so a fenced code block inside `body` is kept whole: the fold makes its length free. What may legitimately go is padding — greetings, softeners ("I think", "It seems", "perhaps"), and sentences that restate the sentence above them.
-
-**Win 4 — single batched call.** Invoke one Haiku sub-agent for the entire findings array (not one call per finding). It receives a JSON array of `{id, subject, body, suggested_fix}` objects, where `subject` is the finding's `description` field, and returns a JSON array of `{id, problem, why, suggested_fix}` objects. The `id` field maps back to the candidate finding.
-
-Prompt template (substitute the resolved plugin path, as the Step 5 agent prompts do):
-
-```
-Read ${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/comment-style.md, sections 2 and 3, before you start. Section 3 holds ten plain-English rules; they are the standard your output must meet. They live in that file alone so they cannot drift from the guide the reviewer reads.
-
-You are reformatting code-review findings. Each arrives as one block of argument. Split it so the reader gets the verdict immediately and the evidence only if they want it.
-
-For each input finding return:
-- "problem": what is wrong, and what happens because of it, within the length section 2 sets. Its first sentence states the finding that "subject" names - the verdict, not background. For a finding whose subject is a question, the first sentence is that question, ending in "?". The subject is never shown to the reader, so "problem" must stand alone: a reader who sees only this still knows what is broken. No call chains, no measurements, no prior-review history, no rejected alternatives - those are evidence.
-- "why": everything else from the body, rewritten. Use null if nothing is left that problem or suggested_fix has not already said.
-- "suggested_fix": the input fix, kept as code wherever code says it. Compress a fenced block over 10 lines with `// ...`. Return it unchanged when there is nothing to compress. When a snippet itself contains a fenced block, open the outer fence with four backticks - a three-backtick outer fence is closed early and swallows everything after it.
-
-If the body ends with a `Locations to fix:` bullet list, drop it entirely. It is rendered separately, outside the fold, and must not appear in "why".
-
-Preserve every concrete claim. Every file path, identifier, number, measurement and quoted string in the input body must still appear in "problem" or "why". Do not shorten by deleting evidence - only padding, softeners ("I think", "It seems", "perhaps") and sentences that restate the previous sentence may go. Keep fenced code blocks inside the body whole.
-
-Apply every rule in section 3 to "problem" and "why". Keep markdown formatting inside the text (code spans, fenced blocks, block quotes, lists).
-
-Input (JSON):
-{findings_array}
-
-Return: JSON array with the same `id` values and the `problem`, `why` and `suggested_fix` fields. Output must be valid JSON, nothing else.
-```
-
-**Validation.** For each returned finding, check that every backtick-quoted token and every number present in the input `body` also appears across `problem` + `why` + `suggested_fix` combined. Check all three, not only the two this pass rewrites: the prompt lets the model drop from `why` whatever the fix already said, so a check scoped to `problem` + `why` would fail a correct split. Do not count `subject`: it is never posted, so a token that survives only there never reaches the author. A miss means the pass dropped evidence, so treat that finding as failed.
-
-**Fallback, in order.** If the batched response is not valid JSON, or the `id` set doesn't match, or a finding fails validation: retry those findings with per-finding Haiku calls. If that fails too, put the original body in `why` and set `problem` to the finding's `description` as a sentence, so the badge is still followed by the verdict and the fold still holds on the degraded path — never put an unshaped body in `problem`, which always renders unfolded and would reproduce the wall of text this pass exists to remove. When it is the whole batched response that is unparseable there are no `id` values to retry individually, so retry the batch once before falling through. Never block the preview on this pass — a comment in the old shape still gets read; a review that never posts does not.
-
-Keep each finding's original body as `body_raw` so the reviewer can request the unshaped version during `edit`.
+**Pre-pass 7A — Shape each body into a readable comment (S5, batched).** Skip it only when there are no findings. Otherwise read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/comment-shaping.md` and follow it. One batched Haiku call splits each finding's `body` into `problem` and `why`; you then validate that no evidence was dropped. Keep the original as `body_raw`.
 
 **Pre-pass 7B — Self-review check (S2).** If `gh api user --jq '.login'` equals the PR author's login AND the computed verdict is `APPROVE`, prepend this banner to the local preview:
 
@@ -486,105 +372,7 @@ Keep each finding's original body as `body_raw` so the reviewer can request the 
 ⚠️ Self-review detected — GitHub blocks self-approval; posting will fall back to event=COMMENT.
 ```
 
-Now render the local preview:
-
-```
-## Code Review Results
-
-{self-review banner from pre-pass 7B, if any}
-
-{discipline banner — when Agent A returned FAIL, or `{size_verdict}` is MUST_SPLIT with no
- exception, state it here, before anything else:
- "⚠️ Scope: FAIL — {reason}" / "⚠️ Size: FAIL — {size_verdict}", plus the suggested
- splits. Discipline is the most important feedback, so it leads. It no longer gates the review.}
-
-### Review Scope
-- Agents launched: {list}
-- Agents skipped: {agent — the certainty that justified it}, or "none"
-
-*(Never omit this section. An undeclared skip is indistinguishable from an agent that found nothing.)*
-
-### Summary Table (S7)
-| Severity    | Count | Pattern                                             |
-|-------------|-------|-----------------------------------------------------|
-| 🔴 [Must]     | {n}   | {pattern1 (locations), pattern2 (locations), ...}   |
-| 🟡 [Optional] | {n}   | {pattern1, pattern2, ...}                           |
-| 🔵 [Question] | {n}   | {pattern1, pattern2, ...}                           |
-
-*(Omit rows with count 0. Omit the whole table when zero findings posted.)*
-
-_Within **Required Changes**, **Suggestions**, and **Questions**, separate consecutive items with a blank line so the developer can scan findings one at a time before approving the post._
-
-_`{subject}` below is the finding's `description`. It exists only in this preview, so the reviewer can triage a long list one line per finding. The posted comments have no subject line (Step 8)._
-
-### Reasons for change found
-- {Agent A's `REASONS_FOR_CHANGE`, one sentence per item — posted as is in the Summary (Step 8)}
-
-### PR Discipline
-{Agent A scope verdict and `{size_verdict}` from Step 1 — note the exception when Agent A granted
-one — with any suggested splits. Preview only: Step 8 posts no size, and a scope FAIL as a finding}
-
-### Positive Observations
-- {things done well, from Agent 8. Omit section if none. Preview only, never posted}
-
-### Required Changes ({count})
-Items that must be addressed before merge.
-
-- [{certainty}%] [Must] **{file}:{line}** — {subject}
-  {problem — 1–3 sentences}
-  **Suggested fix:** {concrete code alternative}
-  **Locations:** {from `consolidated_locations`, only when G1 merged this finding}
-  *(Why: {first sentence of `why`, or "—" when `why` is null})*
-  *(Pattern: {name}, Agents: {which agents agreed}{disagreement annotation if any})*
-
-### Suggestions ({count})
-Non-blocking improvements — author's discretion.
-
-- [{certainty}%] [Optional] **{file}:{line}** — {subject}
-  {problem — 1–3 sentences}
-  **Suggested fix:** {concrete alternative, when there is one}
-  *(Pattern: {name})*
-
-### Questions ({count})
-Clarification needed from the author. **For each Question, the reviewer can choose:**
-  - `[k]` keep — post to author as a question (default)
-  - `[r]` resolve in-place with own answer — won't be posted; offered for memory write-back in Step 9
-  - `[d]` drop entirely
-
-- [{certainty}%] [Question] **{file}:{line}** — {subject}
-  {what is unclear — 1–3 sentences}
-  *(Pattern: {name})*
-  > [k] keep / [r] resolve / [d] drop
-
-### Confirmations of Existing Threads ({count})
-Findings that overlap with existing reviewer comments — handled as reactions or threaded replies, not new findings. Omit this section if empty.
-
-- 👍 react on comment {comment_id} (`{file}:{line}`) — {one-line reason}
-- 💬 reply to comment {comment_id} (`{file}:{line}`):
-  > {planned reply body, indented as a quote so the user can read what would be posted}
-
-### DDD Assessment
-#### Tactical ({count} MUST / {count} Optional)
-#### Strategic ({count} MUST / {count} Optional)
-
-### Project Rules Compliance
-- {violations or "All checks passed"}
-
-### Historical Context
-- {relevant findings or "Nothing notable"}
-- {stack-context findings from S4, if any — e.g., "Convention X was established in PR 2/4 of the stack and is followed correctly here"}
-
-### Obstacles Encountered
-Issues the review agents hit while doing their work — surfaced so the next step doesn't rediscover them.
-
-- {obstacle 1, verbatim from the agent}
-- {obstacle 2, verbatim from the agent}
-
-*(Omit this section entirely if no agent reported any obstacles.)*
-
-### Summary
-{1-2 sentences: X required changes, Y suggestions, Z questions}
-```
+Now read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/preview-template.md` and render the local preview in that shape. Fill every section it requires. Review Scope, with each skipped agent and the reason, is never omitted.
 
 **In PR mode**: compute the planned review event using the rule in Step 8 (`REQUEST_CHANGES` if any MUST or Question, otherwise `APPROVE`) and state it explicitly. The computed event then decides **how** the review reaches GitHub — the reviewer is not asked to confirm:
 
@@ -612,165 +400,12 @@ Issues the review agents hit while doing their work — surfaced so the next ste
 
 ### Step 8: Post the review (PR mode)
 
-The single-comment-dump approach is **not** what we want. GitHub already supports inline review comments — use them. A reviewer reading the PR should see each finding next to the code it's about, not have to scroll a wall of text and resolve file:line references mentally.
+**Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/posting-review.md` now, before you build any payload.** It holds the exact body and comment templates, the diff-line validation, the anchors for general findings, the API calls for a submitted review and for a pending draft, and the error handling. In short:
 
-#### What goes where
-
-Split every finding into one of three buckets:
-
-- **Inline finding** — references a specific file:line that **is in the PR diff** on the RIGHT side (added or context lines in a hunk). Posted as an inline review comment on that exact line as part of the batched review.
-- **General finding** — anything else: PR-level concerns (description placeholders, scope, naming), cross-file findings where the referenced file is not in the PR, or findings whose line is outside any diff hunk. Posted as its own review comment, one comment per finding, on the diff line chosen by *Anchoring a general finding* below. Never collected into the top-level body.
-- **Existing Threads** (from Step 6) — findings already covered by an open inline comment, another reviewer's or our own from an earlier run. Posted as either a 👍 reaction on the original comment (pure agreement, nothing to add) or a short threaded reply inside the original thread (missing context to add). Never goes in the top-level body and never as a new inline comment — that duplicates the conversation.
-
-The top-level review body contains **only** the metadata sections — never a finding of any bucket, and never a "Confirming existing review threads" section or anything like it, on any route. Confirmations belong inside the threads they're confirming. A thread that needs nothing gets nothing: "fixed" is said by resolving the thread, not by a comment.
-
-#### Top-level review body — exact template
-
-The first line of the body is a **marker** encoding the HEAD SHA and the reviewer-memory mtime. Both are used by Win 5 (Step 4c) to short-circuit re-runs when nothing relevant has changed.
-
-```markdown
-_This code review was made automatically by Krzysztof Trzos Code Review AI Skill at <SHORT_SHA> (memory <UNIX_MTIME>)._
-
-## Summary
-
-### Reasons for change found
-- {one reason, in one plain sentence, from Agent A's `REASONS_FOR_CHANGE`}
-
-### Comments
-|    | #   | Pattern                                             |
-|----|-----|-----------------------------------------------------|
-| 🔴 | {n} | {pattern1 (locations), pattern2 (locations), ...}   |
-| 🟡 | {n} | {pattern1, pattern2, ...}                           |
-| 🔵 | {n} | {pattern1, pattern2, ...}                           |
-
-*(Omit rows with count 0. Omit the Comments heading and table when zero findings posted. The Summary heading and Reasons for change found stay.)*
-```
-
-The first column has no heading and holds the coloured dot only: 🔴 for [Must], 🟡 for [Optional], 🔵 for [Question]. The second, headed `#`, holds the count. Keep both headings this short: GitHub strips width and style from comment tables, so a long Pattern cell squeezes the first two columns until a longer heading breaks mid-word.
-
-**Reasons for change found** comes first in the Summary, above the table. It lists why the PR changes the code, one sentence per item, exactly as Agent A returned them. One item is the healthy case. Several items are how the author sees the PR carries more than one reason. Do not add verdicts, categories, file lists or split plans here: a scope violation is a finding (see below).
-
-**The template above is exhaustive.** The top-level body contains exactly: the auto-generation notice and the Summary section (Reasons for change found, then Comments with the table). Nothing else. Findings never go in the body, not even PR-level ones: every finding is its own comment on the code (*Anchoring a general finding*, below).
-
-**Do NOT include in the top-level body** — these are local-preview-only sections from Step 7, and posting them on the PR is noise:
-- PR Discipline (size and the scope verdict; a scope FAIL is posted as a finding)
-- Positive Observations
-- Historical Context
-- DDD Assessment
-- Project Rules Compliance
-- Obstacles Encountered
-- the preview's closing Summary sentence
-- Confirmations of Existing Threads (those go inside the threads themselves, with no exception)
-
-**A scope FAIL becomes a finding.** When Agent A returns `SCOPE_PASS: false`, post one `[Must]` general finding whose problem names the extra reasons for change and whose suggested fix is Agent A's `SUGGESTED_SPLITS`. Its signature is `scope:split`. Size is not posted at all.
-
-**Multi-PR group unit:** the second line of the body names the PRs reviewed together — see `multi-pr-grouping.md` § Step 8. The marker line itself never changes.
-
-**Auto-generation notice scope.** The `_This code review was made automatically by Krzysztof Trzos Code Review AI Skill._` line goes in the top-level body **only**. Do not append it to inline comment bodies, threaded replies, or any other artefact — one notice on the review is enough; repeating it on every comment is noise.
-
-#### Inline comment body — exact template
-
-**Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/comment-style.md` before you write a single comment body.** It holds the writing contract — what belongs in each part, when to drop one, and the plain-English rules the prose has to pass. The template below is only the shape.
-
-Each inline finding posts to its file:line with a body like:
-
-````markdown
-**🔴 [Must]** {problem — 1–3 sentences: the first states the finding, the rest what happens because of it}
-
-**Suggested fix:**
-```{lang}
-{concrete alternative}
-```
-
-**Locations:** *(only when G1 merged this finding — render from `consolidated_locations`, never from inside the fold)*
-- `{file}:{line}` — `{identifier}`
-
-<details>
-<summary>Why</summary>
-
-{the full argument, in plain sentences: the call chain, the measurement, the config
- value, the earlier review round, the alternative you rejected, the part you could
- not verify}
-
-</details>
-
-<!-- sig: {signature} -->
-````
-
-There is no subject line: the badge is followed directly by the problem, with no em dash between them. The `<!-- sig: … -->` marker is the last line. GitHub does not render it; the next run reads it to recognise this comment (`comment-style.md` § 2, Signature marker). Certainty, pattern name and agents are never posted; they stay in the Step 7 preview.
-
-Use the badge that matches the classification:
-- `**🔴 [Must]**` for required changes
-- `**🟡 [Optional]**` for suggestions
-- `**🔵 [Question]**` for questions
-
-Which of the four parts a given finding carries, when to drop one, and what belongs inside the fold are settled in `comment-style.md` § 2. Do not restate those rules here. A single copy is what stops the two from drifting apart.
-
-**Do not append the auto-generation notice to inline comment bodies.** The notice belongs on the top-level review body only.
-
-#### Validating that a line is in the diff
-
-GitHub's review API rejects the **entire review** if any inline comment points at a line outside the diff hunks. Pre-validate:
-
-1. Fetch hunk data:
-   ```bash
-   gh api repos/{owner}/{repo}/pulls/{pr}/files --paginate --jq '.[] | {path: .filename, patch}'
-   ```
-
-   **The field is `filename`, not `path`.** A bare `{path, patch}` yields `path: null` for every file, every finding then fails the "file not in the PR's files list" test below, and **every inline comment is silently moved to the general bucket and anchored by the fallback rules** — a working review with the whole point of this step removed, and no error to notice.
-2. For each `patch`, parse `@@ -a,b +c,d @@` headers to derive the set of valid RIGHT-side line numbers — every line in the hunk that begins with `+` or ` ` (a space, i.e. a context line), counted from `c` onward.
-
-   **An empty `patch` does not mean an empty diff.** GitHub leaves `patch` out for a file whose diff is too large, and very long lines trigger it at a few hundred changed lines (measured: a 618-line change to one OpenAPI JSON file, `changes: 618`, `patch` missing). Parsed as-is, that file has no valid lines and every finding on it is moved to the general bucket with no error. When `patch` is null or empty but `changes > 0`, build the same set locally from the hunks of `git diff "$merge_base" "{source_ref}" -- <path>`, with `$merge_base` from Step 4e. Check that `{source_ref}` still exists first (Step 2). GitHub accepts a comment on such a line; only the API response omits the text.
-3. For each finding with `file:line`:
-   - File not in the PR's files list → move to the **general** bucket.
-   - File present but line not in the valid set → move to the **general** bucket (and prefix the problem with `\`{file}:{line}\` —` so the reader still sees the location).
-   - Otherwise → keep as inline comment.
-
-Why pre-validate: a single bad line on the batched review POST kills the whole submission with HTTP 422. A general finding still posts as a comment, on the anchor chosen below.
-
-#### Anchoring a general finding
-
-Every general finding is posted as **its own** comment in the same `comments` array, one comment per finding. Never merge two general findings into one comment, and never put one in the top-level body. Pick the anchor in this order:
-
-1. **Same file, nearest line.** The finding points at code in a file that is in the diff, but outside the hunks → the valid RIGHT-side line closest to the original line. Keep the `` `{file}:{line}` — `` prefix.
-2. **Deleted file.** The file has no RIGHT side → its first LEFT-side line, with `side: "LEFT"`.
-3. **Most related file.** The finding is about one changed file, or names a class or method defined in one (a missing test for `Foo` → the file that changes `Foo`) → the first valid RIGHT-side line of that file.
-4. **The very beginning.** Truly PR-level (title, description, scope, a file outside the PR) → the first valid RIGHT-side line of the first file in the PR's `files` order. When that file has no RIGHT side, use the next file that has one.
-
-The comment uses the inline template below. A finding anchored by rule 3 or 4 adds one line under the problem: `_About the whole PR, not this line._` (rule 3: `_About this file, not this line._`). Several general findings may share one anchor line; each is still a separate comment, ordered [Must] → [Optional] → [Question].
-
-#### Then validate the other direction — a general finding must have earned it
-
-The check above only ever demotes. Run it in reverse immediately before the POST: for **every** entry in
-the general bucket, assert that at least one of these holds —
-
-1. it points at no code in the diff at all (genuinely PR-level: scope, size, a coverage figure, the
-   description, a missing test, an absent file, a spec in another repository), or
-2. the code it points at is in a file that is not in the PR's `files` list, or
-3. the code it points at has no line in that file's valid RIGHT-side set — a deleted file, for instance,
-   has no RIGHT side and therefore cannot host a comment.
-
-If none holds, the finding is inline-eligible and is sitting in the wrong bucket. Move it and re-run.
-
-**Ask "does it point at code", not "does it quote a path".** A finding that names only a class, a method,
-a property or a constant — `ensureRepliable()`, `$reviews`, `ResponseNotGeneratedException` — points at
-code just as squarely as one that writes out `src/…/Foo.php:42`, and a check that greps for path-shaped
-strings sails straight past it. Resolve the symbol to the file that defines or uses it, then apply the
-three conditions above to *that* file.
-
-**A consolidated pattern is still an inline finding.** Section B of `consolidation-rules.md` merges the
-same pattern at many locations into one finding — that finding is anchored at the lowest `(file, line)`
-with its `consolidated_locations` rendered as a **Locations** list under the fix. It does **not** become a
-general finding anchored by the fallback rules. "Named parameters are missing at six call sites" and "three AAA markers carry trailing
-prose" are the characteristic shape here: grouping them is right, moving the group to a fallback anchor is not,
-because the reader then has six locations and no line to read them against.
-
-**The usual cause is a `comments` array you never filled.** If the payload has `comments: []` while the
-body lists findings naming a file that *is* in the diff, the bucketing was skipped rather than applied.
-That is always a bug, never a shortcut — most often taken under time pressure, when anchoring each
-finding feels like the expensive part. It is the cheap part; the author reading thirty detached bullets
-and mapping them back to code by hand is the expensive part, and avoiding that is the entire reason
-Step 8 splits the buckets.
+- **Inline finding**: its `file:line` is in the diff → an inline comment on that line.
+- **General finding**: anything else → its own comment on a fallback anchor, never text in the top-level body.
+- **Existing Threads**: already raised by someone → a 👍 or a short reply inside that thread.
+- The top-level body holds only the marker line and the Summary.
 
 #### Choosing the review event
 
@@ -784,108 +419,6 @@ Compute this **after** validation/demotion, not before, since a MUST that gets m
 
 GitHub forbids self-approving your own PR. If the `gh` user is the PR author and you computed `APPROVE`, the POST will return 422; in that case, retry with `event: COMMENT` and tell the user the review was posted unsigned because GitHub blocks self-approval. Post it rather than drafting it — the draft route exists for reviews the reviewer has to weigh, and this one was computed clean; only the signature is missing.
 
-#### Submitting
-
-Use a single batched-review POST. This creates one review with all inline comments attached as a single conversation rather than many independent comments:
-
-```bash
-gh api repos/{owner}/{repo}/pulls/{pr}/reviews \
-  --method POST \
-  --input - <<'JSON'
-{
-  "event": "REQUEST_CHANGES",
-  "body": "<top-level body markdown>",
-  "comments": [
-    {"path": "src/Foo.php", "line": 42, "side": "RIGHT", "body": "<inline body>"},
-    {"path": "src/Bar.php", "line": 17, "side": "RIGHT", "body": "<inline body>"}
-  ]
-}
-JSON
-```
-
-- `event` — set per the rule above (`REQUEST_CHANGES` / `APPROVE` / `COMMENT`).
-- `side: "RIGHT"` is the right default since findings are about the new version of the code. Use `"LEFT"` only if a finding is genuinely about a removed line.
-- For multi-line findings, use `start_line` + `start_side` alongside `line` + `side`.
-- Build the JSON payload safely (write it to a temp file with `Write`, then `gh api ... --input /tmp/review.json`) — embedding markdown bodies in a heredoc inside a Bash call is fragile when the body contains backticks or `$` characters.
-
-If the POST fails:
-- **422 with a comment-position error** — your validation missed a case. Inspect the response, move the offending finding to the general bucket, re-anchor it, and retry.
-- **403 / scope error** — the user's `gh` token lacks repo write or `pull_request` scope. Tell them what's missing instead of retrying.
-- **Other** — report the response verbatim and stop. Do **not** silently fall back to a single `gh pr comment` dump; that defeats the purpose of this step.
-
-When the POST succeeds, the response includes an `html_url`. Print it so the user can jump straight to their review.
-
-#### Submitting a pending draft
-
-When Step 7 routes to the draft path, the payload is byte-for-byte the same — **except that the `event` field is omitted entirely**. A review POST carrying no `event` is created in GitHub's `PENDING` state: every inline comment is attached, nothing is published, and the reviewer submits it from the PR's *Files changed* tab, choosing the event themselves.
-
-```bash
-gh api repos/{owner}/{repo}/pulls/{pr}/reviews \
-  --method POST \
-  --input /tmp/review.json    # same JSON as above, minus the "event" key
-```
-
-- **Omit the key.** `"event": null` and `"event": "PENDING"` are both rejected — the field must be absent.
-- The response's `state` is `PENDING`, and its `html_url` anchors a review nobody can open yet. Give the reviewer `https://github.com/{owner}/{repo}/pull/{pr}/files` instead, which is where the draft is editable and submittable.
-- **One pending review per user per PR.** A 422 naming an existing pending review means the reviewer has an unsubmitted draft of their own — possibly from an earlier run of this skill. Never delete it to make room. Report it with its URL and stop.
-- Report the computed event alongside the draft. It is the recommendation the reviewer acts on when they submit; it is not recorded on GitHub until they do.
-- Thread replies are added to the draft right after it is created (*Posting reactions and replies* below), so they publish together with it.
-- Keep the **draft record** for the rest of the session: review id and `PRR_…` node id, the body, each comment's id, badge and signature, the held reactions, `{threads_to_resolve}` and the computed event. `submitting-a-draft.md` lists the fields and compares against them.
-- If the reviewer later asks, in the same session, to submit or publish the draft — with or without their own changes — read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/submitting-a-draft.md` and follow it. It rebuilds the Summary table from what is left, submits, resolves the threads that are done, and collects memory signals from what the reviewer changed.
-
-#### Posting reactions and replies (Existing Threads bucket)
-
-These are separate API calls — not part of the batched review POST.
-
-**Keep them short.** A reply is one to three sentences of missing context: a clarification the author asked for, a new location for the same rule, an escalation, a withdrawal. It is not a second copy of the finding. A thread whose point was fixed gets no reply at all — it gets resolved (*submitting-a-draft.md*, or Re-review mode). A reply that raises a new point uses the badge and the `<!-- sig: … -->` marker like any finding (`comment-style.md` § 2), so the next run recognises it; a plain withdrawal or clarification carries neither.
-
-**Order on a submitted review:**
-1. Reactions first (cheapest, idempotent on retry).
-2. Threaded replies second (one POST each).
-3. Main batched review POST last.
-
-**Reaction:**
-```bash
-gh api -X POST "repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions" \
-  -f content=+1
-```
-The `content` field accepts: `+1`, `-1`, `laugh`, `confused`, `heart`, `hooray`, `rocket`, `eyes`. Default to `+1` for confirmations; pick another only if you have a clear reason and have surfaced it in Step 7.
-
-**Threaded reply:**
-```bash
-# Write the body to a temp file first — heredocs and inline -f are fragile when
-# the body contains backticks, $, or newlines.
-gh api -X POST "repos/{owner}/{repo}/pulls/{pr}/comments/{comment_id}/replies" \
-  --input /tmp/reply-{comment_id}.json
-```
-where `/tmp/reply-{comment_id}.json` is a JSON file you wrote with `Write` containing `{"body": "<markdown reply>"}`.
-
-**Do not append the auto-generation notice to threaded replies or reactions.** The notice belongs on the top-level review body only.
-
-**Routing.** Reactions and replies go out on the same route the review itself took in Step 7:
-
-- **Auto-approved review** → post them, in the order above, before the review POST.
-- **Pending draft** → create the draft first, then attach every threaded reply **to the draft itself**, so it stays private and publishes when the reviewer submits:
-
-  ```bash
-  gh api graphql \
-    -f query='mutation($r: ID!, $t: ID!, $b: String!) {
-      addPullRequestReviewThreadReply(input: {pullRequestReviewId: $r, pullRequestReviewThreadId: $t, body: $b}) {
-        comment { id }
-      }
-    }' \
-    -f r=<review node id, PRR_…> -f t=<thread node id, PRRT_…> -f b="$body"
-  ```
-
-  The review node id is `node_id` in the draft POST's response; the thread id comes from the Step 4c map. The REST `/replies` endpoint above publishes at once and must not be used here.
-
-  **Reactions cannot be drafted** — GitHub publishes a reaction the moment it is sent. Hold them, list them in the hand-back message ("after you submit: 👍 on comments …"), and post them only when the reviewer submits through the skill (`submitting-a-draft.md`) or asks for them.
-- **Interactive gate** (reviewer asked to see it first) → the same `yes` / `no` / `edit` answer that approves the main review approves the planned reactions and replies. On `edit`, let the user strike specific entries (e.g., "drop the reply on comment X, react instead", "drop the react on comment Y entirely").
-
-**Harness denial.** Some Claude Code harness configurations refuse writes related to "posting on a PR you didn't author" with the denial reason *External System Writes*. When that happens for a reaction or reply, don't drop it silently and don't move it into the review body. Print each blocked entry in the terminal — comment id, `file:line`, the reaction or the reply text — and tell the reviewer: "harness blocked posting on threads {comment_ids}; here is what to post by hand."
-
-**A "Confirming existing review threads" heading never appears in a review body**, on a draft, a submitted review or after a denial.
-
 ---
 
 ### Step 9: Memory write-back (S3)
@@ -896,27 +429,7 @@ The two sets differ in two situations. The first is the interactive gate, where 
 
 A reviewer's instruction about **how the skill posts** ("never write a section like that", "react instead of replying") is also a signal. Save it as a feedback memory like the others, and say in the prompt that it belongs in the skill itself if it should hold in every repository.
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/reviewer-memory-loading.md` for the write-back procedure. The signals worth surfacing:
-
-| Signal | Memory entry shape |
-|--------|--------------------|
-| Reviewer dropped a finding (including deleting a drafted comment on GitHub) | "Don't flag X" rule |
-| Reviewer submitted with a different event than the one computed | "Treat X as non-blocking" (or blocking) rule |
-| Reviewer marked a Question as `r` (resolve with own answer) | "Policy on X is Y" rule |
-| Reviewer downgraded MUST → Optional via `edit` | "X is mixed convention, not strict" rule |
-| Reviewer reworded a body substantially | Tone or terminology preference |
-| **A memory rule's premise failed verification (G9)** | **Correction to the existing memory — narrow its scope, or delete it** |
-
-The last row is the important one: it's the only signal that fixes a rule rather than adding one, so it stops the same false MUST recurring on every future review. Raise it whenever Section C-bis downgraded a finding, and propose concrete options — narrow the rule to the cases where its premise does hold, keep it as-is, or delete it. Cite the measurement that contradicted it, and name the existing memory file so the reviewer knows exactly what would change.
-
-For each candidate signal, ask the reviewer:
-
-```
-Save this as a feedback memory so future runs apply it automatically?
-  • rule: <generated rule statement>
-  • why: <derived from the correction>
-(yes / no / edit)
-```
+Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/reviewer-memory-loading.md` § S3 for the signals worth saving, the question to ask for each one (default `no`), and the file format. A failed memory premise (G9) matters most: it is the only signal that fixes a rule instead of adding one, so raise it whenever Section C-bis downgraded a finding.
 
 Default `no`. On yes (or yes-after-edit), write the file to `~/.claude/projects/<encoded_cwd>/memory/feedback_<slug>.md` and append the index line to `MEMORY.md`. Format per `reviewer-memory-loading.md` § Write-back file template.
 
@@ -926,51 +439,7 @@ Memory write-back is **optional** — skipping it doesn't break anything; the re
 
 ## Re-review mode (S6)
 
-Triggered when the user runs `/code-review:code-review <PR> --since-last-review` or types something like "re-review thread N" or "re-review this PR's open threads".
-
-This mode skips Phases 1 and 2 entirely. It addresses author responses on the skill's prior review. When the author has also pushed new commits, the delta re-review (Step 4c, `references/delta-re-review.md`) is the better fit: it does this triage and also reviews the new code.
-
-### Algorithm
-
-1. Find the most recent skill-authored review using the marker line (see G8 in `references/consolidation-rules.md` § Section D).
-2. Fetch all reply threads on its inline comments:
-   ```bash
-   gh api repos/{owner}/{repo}/pulls/{pr}/comments --paginate \
-     --jq '.[] | select(.in_reply_to_id != null) | {id, in_reply_to_id, body, user: .user.login, created_at}'
-   ```
-3. For each thread where the most recent reply is **from the PR author** (not the skill), classify the thread state via a focused single-agent call:
-
-   Prompt:
-   ```
-   The skill posted this inline comment on {file}:{line}:
-
-   <skill comment body>
-
-   The author replied:
-
-   <author reply body>
-
-   Should the skill: WITHDRAW (author justified the original concern away), ESCALATE-TO-MUST (author's reply confirms the concern is real and blocking), KEEP (concern still stands but no new info to add), or REPLY-WITH (add a short clarification — provide the text)?
-
-   Output exactly one of those four labels and, for REPLY-WITH, the reply text.
-   ```
-
-4. Apply the chosen action via `gh api`:
-   - **WITHDRAW** → post a one-sentence reply saying why the concern no longer stands, then resolve the thread:
-     ```bash
-     gh api graphql -f query='mutation { resolveReviewThread(input: {threadId: "<gid>"}) { thread { isResolved } } }'
-     ```
-     (`<gid>` is the thread's `PRRT_…` node id from the Step 4c thread map — REST doesn't expose thread ids.)
-   - **ESCALATE-TO-MUST** → post a reply that says explicitly "On reflection this is a blocking issue, not a question — please address before merge", then submit a fresh `REQUEST_CHANGES` review pointing at the same thread.
-   - **KEEP** → do nothing; the thread stays open.
-   - **REPLY-WITH** → post the reply text as a threaded reply (see the existing "Threaded reply" section above for the API). If the thread is outdated and the reply asks for something blocking, open a fresh inline comment on the current line instead (Section D, *Outdated threads*).
-
-5. Always show the planned action to the reviewer before applying it. Single combined prompt: `Re-review found N threads with author replies. Apply the planned actions? (yes/no/edit)`
-
-### When NOT to run
-
-- If no prior skill-authored review exists on the PR, fall through to a regular review.
-- If every thread's last reply is from the skill itself (no author response yet), report "No new author responses since last review" and stop.
+Triggered when the user runs `/code-review:code-review <PR> --since-last-review` or types something like "re-review thread N" or "re-review this PR's open threads". Read `${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/re-review-mode.md` and follow it instead of Phases 1 and 2.
 
 ---
 
