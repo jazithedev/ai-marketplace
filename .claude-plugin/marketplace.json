@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Community-driven collection of Claude Code skills, agents, and plugins for software development workflows",
-    "version": "1.40.1"
+    "version": "1.41.0"
   },
   "plugins": [
     {
@@ -48,19 +48,6 @@
       "keywords": ["code-review", "pr-review", "github", "ddd", "quality", "review-automation"],
       "license": "MIT",
       "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/code-review"
-    },
-    {
-      "name": "grill-me",
-      "description": "Interview skill that relentlessly questions you about a plan or design — walking each branch of the decision tree one question at a time, with recommended answers — until you reach shared understanding. Adapted from Matt Pocock's skills collection.",
-      "version": "1.0.0",
-      "author": {
-        "name": "Matt Pocock"
-      },
-      "source": "./plugins/grill-me",
-      "category": "productivity",
-      "keywords": ["planning", "design-review", "interview", "brainstorming", "productivity"],
-      "license": "MIT",
-      "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/grill-me"
     },
     {
       "name": "karpathy-guidelines",
@@ -182,6 +169,21 @@
       "keywords": ["design", "frontend", "ui", "ux", "skill", "anti-patterns"],
       "license": "Apache-2.0",
       "homepage": "https://impeccable.style"
+    },
+    {
+      "name": "mattpocock-skills",
+      "description": "Matt Pocock's agent skills for real engineering — grilling, spec and ticket flows, TDD, code review, domain modelling and more. By Matt Pocock.",
+      "author": {
+        "name": "Matt Pocock"
+      },
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills"
+      },
+      "category": "productivity",
+      "keywords": ["skills", "engineering", "tdd", "code-review", "grilling", "domain-modeling"],
+      "license": "MIT",
+      "homepage": "https://github.com/mattpocock/skills"
     },
     {
       "name": "problem-space",
