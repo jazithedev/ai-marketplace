@@ -7,6 +7,23 @@ on:
     branches: [main]
 
 jobs:
+  commit-messages:
+    name: Check commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test the check itself
+        run: python3 .github/scripts/test_check_commit_messages.py
+
+      - name: Check that commits follow Conventional Commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 .github/scripts/check_commit_messages.py "$BASE..$HEAD"
+
   validate-json:
     name: Validate JSON syntax
     runs-on: ubuntu-latest
