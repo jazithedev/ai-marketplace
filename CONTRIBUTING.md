@@ -69,7 +69,7 @@ Check it with `claude plugin validate plugins/my-mod` and `claude plugin test pl
 
 ## Opening a Pull Request
 
-`/pull-request:create-pull-request` (the [pull-request](plugins/pull-request) plugin) follows these rules for you. They apply to pull requests opened by hand too. If you change them here, also change [the pull request template](.github/pull_request_template.md) and [the template in the plugin](plugins/pull-request/skills/create-pull-request/references/pull-request-template.md).
+`/pull-request:create-pull-request` (the [pull-request](plugins/pull-request) plugin) follows these rules for you. They apply to pull requests opened by hand too. If you change them here, also change [the pull request template](.github/pull_request_template.md) and [the skill in the plugin](plugins/pull-request/skills/create-pull-request): its `SKILL.md`, `references/pull-request-template.md` and `references/stacked-prs.md`.
 
 ### Before you open it
 
@@ -78,7 +78,7 @@ Check it with `claude plugin validate plugins/my-mod` and `claude plugin test pl
 - Give each pull request one reason to exist. If the branch holds several independent groups of commits, open a [stack](#stacked-pull-requests).
 - Target `main`, unless the pull request is part of a stack.
 - Title it like a Conventional Commit: `<type>(<scope>): <summary>`. Start the summary with a verb and keep it to 70 characters.
-- If there is a ticket, put its key in the title only, never in the body.
+- If there is a ticket, put its key in brackets at the end of the pull request title, for example `feat(await): add a timeout (ABC-12)`. The key does not count towards the 70 characters. Never put it in the body.
 - Always open it as a **draft**.
 
 ### Template
@@ -118,7 +118,7 @@ GitHub fills this in for you from `.github/pull_request_template.md`:
 The body carries only what a reader cannot get from the diff.
 
 - **Check results.** Leave out test, linter and build outcomes, and the commands you ran. The pipeline reports those.
-- **Restatements of the diff, including absences.** Leave out lists of what changed, and lines like "no new dependencies". The Summary sketch is the only exception.
+- **Restatements of the diff, including absences.** Leave out lists of what changed, and lines like "no new dependencies". The Summary sketch and the incidental changes in Side effects are the only exceptions.
 - **AI footers.** The `AI:` line is the only mention of AI. Do not add "Generated with" footers, co-author trailers or emoji signatures to the body, or any AI line to a commit.
 
 ### Responsibility
@@ -178,7 +178,7 @@ The body carries only what a reader cannot get from the diff.
 ```
 
 - **Solution by:** every model known to have worked on the commits. If you do not know, write `solution model unknown`.
-- **PR by:** the model that opened the pull request.
+- **PR by:** the model that opened the pull request. If you opened it yourself, write `PR by hand`.
 - If no AI was used, say so on this line.
 
 ### Stacked pull requests
@@ -192,11 +192,12 @@ main
           ← child 2        (base: child 1)
 ```
 
+- Name the collective branch `<type>/collective-<kebab-summary>` and each child `<type>/<N>-<kebab-summary>`. `<N>` is the child's place in the stack, starting at 1.
 - Keep the groups in their original commit order. Never reorder commits.
 - Each child is a draft, uses the template above, and has a `Part of: <collective PR URL>` line above the merge danger line. Until the collective pull request exists, say there that it is pending.
 - Merge the children one by one, starting with child 1, and delete each branch after its merge. GitHub then moves the next child onto the collective branch.
-- Open the collective pull request after child 1 merges. Never add an empty commit to open it sooner.
-- Add `[<N>]` to a child's title and `[Collective]` to the collective's title, before the summary.
+- Open the collective pull request after child 1 merges, then put its URL in the `Part of:` line of every open child. Never add an empty commit to open it sooner.
+- Add `[<N>]` to a child's title and `[Collective]` to the collective's title, before the summary. For example: `feat(await): [1] add a timeout (ABC-12)`.
 
 The collective pull request does not use the template. Its body is:
 
