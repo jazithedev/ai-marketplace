@@ -63,9 +63,34 @@ Check it with `claude plugin validate plugins/my-mod` and `claude plugin test pl
 
 - One plugin per logical domain (e.g., git workflow, testing, deployment)
 - Skills must have clear, descriptive `description` fields for proper auto-invocation
-- Follow [Conventional Commits](https://www.conventionalcommits.org/) for your contributions
+- Write [commit messages](#commit-messages) as Conventional Commits; the pipeline checks them
 - Test your skill locally before submitting (place it in `~/.claude/skills/` to verify)
 - Keep SKILL.md focused and under 500 lines — use supporting files for reference material
+
+## Commit Messages
+
+Write every commit message as a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+<type>(<scope>): <summary>
+
+<optional body>
+
+<optional footers>
+```
+
+- **Type:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `ci`, `build` or `revert`.
+- **Scope:** optional. Name the plugin or area in lowercase letters, digits and hyphens, for example `feat(await): add a timeout`. Never use a ticket key; put it in a footer, such as `Refs: #ABC-12`.
+- **Breaking change:** add `!` before the colon, a `BREAKING CHANGE: <what to do>` footer, or both.
+- Leave the second line blank.
+
+The pipeline checks every commit in a pull request, except merge commits. Check yours before you push:
+
+```
+python3 .github/scripts/check_commit_messages.py origin/main..HEAD
+```
+
+Merge pull requests with a merge commit. A squash merge can use the pull request title as the commit message, and that title is not a Conventional Commit.
 
 ## Opening a Pull Request
 
