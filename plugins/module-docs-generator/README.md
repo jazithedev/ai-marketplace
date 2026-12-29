@@ -20,7 +20,7 @@ For the target module, the skill generates four files:
 Users of this marketplace can install via:
 
 ```
-/plugin install module-docs-generator@ai-marketplace
+/plugin install module-docs-generator@jazis-ai-marketplace
 ```
 
 ## Usage

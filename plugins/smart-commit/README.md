@@ -26,7 +26,7 @@ Intelligent git commit skill for Claude Code that creates well-formed Convention
 Users of this marketplace can install via:
 
 ```
-/plugin install smart-commit@ai-marketplace
+/plugin install smart-commit@jazis-ai-marketplace
 ```
 
 Or manually copy `skills/commit/` to `~/.claude/skills/commit/`.

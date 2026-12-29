@@ -27,5 +27,5 @@ It only advises; it never edits code.
 ## Installation
 
 ```
-/plugin install service-classifier@ai-marketplace
+/plugin install service-classifier@jazis-ai-marketplace
 ```

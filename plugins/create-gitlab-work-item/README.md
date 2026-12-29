@@ -28,7 +28,7 @@ The [`glab` CLI](https://gitlab.com/gitlab-org/cli) must be installed and authen
 Users of this marketplace can install via:
 
 ```
-/plugin install create-gitlab-work-item@ai-marketplace
+/plugin install create-gitlab-work-item@jazis-ai-marketplace
 ```
 
 Or manually copy `skills/create-gitlab-work-item/` to `~/.claude/skills/create-gitlab-work-item/`.

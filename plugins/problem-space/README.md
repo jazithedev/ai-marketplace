@@ -58,7 +58,7 @@ The first three deliberately refuse to suggest implementations, technologies or 
 Users of this marketplace can install via:
 
 ```
-/plugin install problem-space@ai-marketplace
+/plugin install problem-space@jazis-ai-marketplace
 ```
 
 Or manually copy `skills/problem-analyst/`, `skills/open-questions/`, `skills/user-story-writer/` and `skills/decision-record/` to `~/.claude/skills/`.

@@ -36,7 +36,7 @@ Also: "what am I waiting on?", "stop waiting".
 ## Installation
 
 ```
-/plugin install await@ai-marketplace
+/plugin install await@jazis-ai-marketplace
 ```
 
 ## Requirements

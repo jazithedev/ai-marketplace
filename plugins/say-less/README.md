@@ -15,7 +15,7 @@ A tone of voice for Claude. Every output is cut to the least text the reader nee
 ## Installation
 
 ```
-/plugin install say-less@ai-marketplace
+/plugin install say-less@jazis-ai-marketplace
 ```
 
 Or copy `skills/say-less/` to `~/.claude/skills/say-less/`. Without the plugin hook, the skill only loads when Claude decides it fits the task.

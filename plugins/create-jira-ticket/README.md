@@ -26,7 +26,7 @@ The [Atlassian MCP server](https://www.atlassian.com/platform/remote-mcp-server)
 Users of this marketplace can install via:
 
 ```
-/plugin install create-jira-ticket@ai-marketplace
+/plugin install create-jira-ticket@jazis-ai-marketplace
 ```
 
 Or manually copy `skills/create-jira-ticket/` to `~/.claude/skills/create-jira-ticket/`.

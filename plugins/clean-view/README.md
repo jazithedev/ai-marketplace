@@ -23,7 +23,7 @@ Build my landing page · 1m 12s
 ## Installation
 
 ```
-/plugin install clean-view@ai-marketplace
+/plugin install clean-view@jazis-ai-marketplace
 ```
 
 Choose the user scope to have it in every session. It is a terminal (`/plugin`) install.
