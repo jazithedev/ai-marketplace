@@ -19,7 +19,7 @@ Community-driven collection of Claude Code plugins — skills, agents, and tools
 ### 3. Install a plugin
 
 ```
-/plugin install <plugin-name>@ai-marketplace
+/plugin install <plugin-name>@jazis-ai-marketplace
 ```
 
 ## Available Plugins

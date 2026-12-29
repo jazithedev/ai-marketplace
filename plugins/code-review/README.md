@@ -33,7 +33,7 @@ Every agent runs as `code-review:reviewer`, a slim agent type with only file rea
 Users of this marketplace can install via:
 
 ```
-/plugin install code-review@ai-marketplace
+/plugin install code-review@jazis-ai-marketplace
 ```
 
 ## Usage

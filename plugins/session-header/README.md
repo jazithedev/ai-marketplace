@@ -27,7 +27,7 @@ A mod (a hooks plugin, not a skill) that keeps the most important facts about a 
 ## Installation
 
 ```
-/plugin install session-header@ai-marketplace
+/plugin install session-header@jazis-ai-marketplace
 ```
 
 Choose the user scope to have it in every session. It is a terminal (`/plugin`) install.

@@ -149,7 +149,7 @@ state as `UNKNOWN`. Read-only: never pushes, merges, comments, or requests revie
 Users of this marketplace can install via:
 
 ```
-/plugin install pull-request@ai-marketplace
+/plugin install pull-request@jazis-ai-marketplace
 ```
 
 Or manually copy `skills/create-pull-request/`, `skills/to-review-list/` and/or

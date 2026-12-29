@@ -14,7 +14,7 @@ Behavioral guidelines that reduce the most common LLM coding mistakes — derive
 Users of this marketplace can install via:
 
 ```
-/plugin install karpathy-guidelines@ai-marketplace
+/plugin install karpathy-guidelines@jazis-ai-marketplace
 ```
 
 Or manually copy `skills/karpathy-guidelines/` to `~/.claude/skills/karpathy-guidelines/`.
