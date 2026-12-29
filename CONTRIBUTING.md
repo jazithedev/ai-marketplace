@@ -77,8 +77,8 @@ Check it with `claude plugin validate plugins/my-mod` and `claude plugin test pl
 - Commit everything that belongs to the change. Uncommitted work is not published.
 - Give each pull request one reason to exist. If the branch holds several independent groups of commits, open a [stack](#stacked-pull-requests).
 - Target `main`, unless the pull request is part of a stack.
-- Title it like a Conventional Commit: `<type>(<scope>): <summary>`. Start the summary with a verb and keep it to 70 characters.
-- If there is a ticket, put its key in brackets at the end of the pull request title, for example `feat(await): add a timeout (ABC-12)`. The key does not count towards the 70 characters. Never put it in the body.
+- Title it `<TICKET>: <summary>`, for example `ABC-12: Added a timeout`. Start the summary with a capitalised verb in the past tense and keep it to 70 characters, not counting the ticket key. If there is no ticket, use only the summary. Conventional Commits are for commit messages, not for pull request titles.
+- Put the ticket key in the title only, never in the body.
 - Always open it as a **draft**.
 
 ### Template
@@ -197,7 +197,7 @@ main
 - Each child is a draft, uses the template above, and has a `Part of: <collective PR URL>` line above the merge danger line. Until the collective pull request exists, say there that it is pending.
 - Merge the children one by one, starting with child 1, and delete each branch after its merge. GitHub then moves the next child onto the collective branch.
 - Open the collective pull request after child 1 merges, then put its URL in the `Part of:` line of every open child. Never add an empty commit to open it sooner.
-- Add `[<N>]` to a child's title and `[Collective]` to the collective's title, before the summary. For example: `feat(await): [1] add a timeout (ABC-12)`.
+- Add `[<N>]` to a child's title and `[Collective]` to the collective's title, before the summary. For example: `ABC-12: [1] Added a timeout`.
 
 The collective pull request does not use the template. Its body is:
 
