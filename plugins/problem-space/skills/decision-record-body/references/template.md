@@ -121,7 +121,7 @@ in the Labels section of [../SKILL.md](../SKILL.md#labels). Use only those value
 
 <h2>Outcome</h2>
 <ul data-type="decision-list">
-  <li data-type="decision-item" data-state="UNDECIDED"><!-- the decision, in one sentence --></li>
+  <li data-type="decision-item" data-state="UNDECIDED"><!-- open: the question, in one sentence. Decided (data-state="DECIDED"): the decision, the 1 or 2 reasons for it, what was ruled out and why, who decided and when --></li>
 </ul>
 ```
 
