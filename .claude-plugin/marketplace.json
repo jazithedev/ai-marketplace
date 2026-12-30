@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Community-driven collection of Claude Code skills, agents, and plugins for software development workflows",
-    "version": "1.42.0"
+    "version": "1.43.0"
   },
   "renames": {
     "grill-me": "mattpocock-skills",
@@ -191,8 +191,8 @@
     },
     {
       "name": "problem-space",
-      "description": "Skills for understanding a problem before building it — /problem-space:problem-analyst maps stakeholders, pain points, requirements, business rules, success criteria, assumptions and risks; /problem-space:open-questions turns that into a short, natural list of the questions only people can answer; /problem-space:user-story-writer slices it into thin, INVEST-compliant user stories; /problem-space:decision-record drafts and updates DACI decision records on Confluence. None suggests implementations. Analyst and story writer by Andrea Laforgia.",
-      "version": "1.7.0",
+      "description": "Skills for understanding a problem before building it — /problem-space:problem-analyst maps stakeholders, pain points, requirements, business rules, success criteria, assumptions and risks; /problem-space:open-questions turns that into a short, natural list of the questions only people can answer; /problem-space:user-story-writer slices it into thin, INVEST-compliant user stories; /problem-space:decision-record drafts and updates DACI decision records on Confluence; /problem-space:decision-record-body writes the text of a record without publishing it. None suggests implementations. Analyst and story writer by Andrea Laforgia.",
+      "version": "1.8.0",
       "author": {
         "name": "Andrea Laforgia"
       },

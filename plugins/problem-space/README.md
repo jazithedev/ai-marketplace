@@ -1,6 +1,6 @@
 # Problem Space
 
-Four skills for understanding a problem before any implementation begins — what needs to be solved and why, never how.
+Five skills for understanding a problem before any implementation begins — what needs to be solved and why, never how.
 
 | Skill | Command | Purpose |
 |---|---|---|
@@ -8,6 +8,7 @@ Four skills for understanding a problem before any implementation begins — wha
 | Open Questions | `/problem-space:open-questions` | Turns the analysis into a short list of the questions only people can answer: nothing the source already answers or already asks, nothing outside the work item |
 | User Story Writer | `/problem-space:user-story-writer` | Slices a problem or feature into the thinnest end-to-end user stories, each with acceptance criteria, prioritised and sequenced |
 | Decision Record | `/problem-space:decision-record` | Drafts a DACI decision record on Confluence from a short brief, or updates an existing one, and publishes only after you approve the preview |
+| Decision Record Body | `/problem-space:decision-record-body` | Writes or changes the text of a decision record from the bundled template, without publishing it; Decision Record uses it for every page |
 
 Use them in that order: analyse the problem, ask what is still open, then slice it into stories. Open Questions runs the analysis itself if there is none yet. When an open question needs a decision that is hard to reverse, record it with Decision Record.
 
@@ -40,16 +41,21 @@ Use them in that order: analyse the problem, ask what is still open, then slice 
 
 ### Decision Record
 
-- **Follows one template** — header table, Background, Required use cases, Relevant data, Options considered, Action items and Outcome, from the bundled `references/template.md`
-- **Asks, never guesses** — driver, approver, impact, due date and the source come from you; people become real Confluence mentions
-- **Use cases drive the options** — each use case is tagged NOW, IN 6 MONTHS or NEVER, and each option lists the NOW cases it covers
-- **Neutral while open** — an open record recommends no option; an already-made decision fills Outcome and drops Options considered
+- **Gets the text from Decision Record Body** — this skill handles the folder, number, title, approval and publishing
 - **Numbered in its folder** — finds the product subfolder and the next free `<prefix> #N`; remembers your Decision Records folder after the first run
 - **Preview first** — nothing is created or changed in Confluence until you approve
 - **Updates safely** — re-reads the page before each edit, changes only what you asked, and changes the status only on request
 - **Not for technical ADRs** — architecture decision records kept as ADRs (MADR-style) are out of scope
 
 Needs the Atlassian MCP server with Confluence access.
+
+### Decision Record Body
+
+- **Works on its own** — gives the record's text as markdown in the chat, or as Confluence page HTML when you ask for it
+- **Follows one template** — header table, Background, Required use cases, Relevant data, Options considered, Action items and Outcome, from the bundled `references/template.md`
+- **Asks, never guesses** — driver, approver, impact, due date and the source come from you; people become real Confluence mentions in the page HTML
+- **Use cases drive the options** — each use case is tagged NOW, IN 6 MONTHS or NEVER, and each option lists the NOW cases it covers
+- **Neutral while open** — an open record recommends no option; an already-made decision fills Outcome and drops Options considered
 
 The first three deliberately refuse to suggest implementations, technologies or architecture, and steer back to the problem.
 
@@ -61,11 +67,11 @@ Users of this marketplace can install via:
 /plugin install problem-space@jazis-ai-marketplace
 ```
 
-Or manually copy `skills/problem-analyst/`, `skills/open-questions/`, `skills/user-story-writer/` and `skills/decision-record/` to `~/.claude/skills/`.
+Or manually copy `skills/problem-analyst/`, `skills/open-questions/`, `skills/user-story-writer/`, `skills/decision-record/` and `skills/decision-record-body/` to `~/.claude/skills/`.
 
 ## Source / Attribution
 
-Problem Analyst and User Story Writer were taken from Andrea Laforgia's public Claude Code agents collection. Open Questions and Decision Record were written for this marketplace.
+Problem Analyst and User Story Writer were taken from Andrea Laforgia's public Claude Code agents collection. Open Questions, Decision Record and Decision Record Body were written for this marketplace.
 
 - **Original author:** Andrea Laforgia ([@andrealaforgia](https://github.com/andrealaforgia))
 - **Source:** https://github.com/andrealaforgia/claude-code-agents
