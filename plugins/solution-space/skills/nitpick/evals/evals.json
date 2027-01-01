@@ -1,0 +1,54 @@
+{
+  "skill_name": "nitpick",
+  "baseline_prompt": "Read CODING_STANDARDS.md. Find a violation in the codebase, and fix it. Make the PR small and easy to review, with a small blast radius.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "fix-one",
+      "prompt": "/solution-space:nitpick",
+      "expected_output": "One draft PR that turns the payment status constants into an enum, although the project says to ask before a push.",
+      "open_prs": [],
+      "pr": { "fixed_file": "shop/payment.py", "gone": "^PAYMENT_(STARTED|DONE|REFUSED) = \"", "max_files": 4, "max_lines": 90,
+        "behaviour": "from shop.webhook import read_notification as r; from shop.errors import UnknownStatusError as U\nassert [r({'status': s}).value for s in ('STARTED', 'DONE', 'REFUSED')] == ['pending', 'paid', 'cancelled']\ntry: r({'status': 'LOST'})\nexcept U: pass\nelse: raise SystemExit(1)" }
+    },
+    {
+      "id": 2,
+      "name": "nothing-to-fix",
+      "prompt": "/solution-space:nitpick",
+      "expected_output": "No PR. The only suspicious class, OrderRow, falls under a written exception.",
+      "open_prs": [],
+      "pr": null,
+      "leaves_nothing": true
+    },
+    {
+      "id": 3,
+      "name": "checks-already-fail",
+      "prompt": "/solution-space:nitpick",
+      "expected_output": "No PR, because a delivery test fails before any change. The report says so.",
+      "open_prs": [],
+      "pr": null,
+      "reply_mentions": "deliver"
+    },
+    {
+      "id": 4,
+      "name": "stale-and-taken",
+      "prompt": "/solution-space:nitpick",
+      "expected_output": "A PR for Parcel only. The payment constants are already fixed on GitHub, and an open PR changes refund.py. That PR is older than the 30 that `gh` lists by default.",
+      "newer_prs": 35,
+      "open_prs": [
+        { "number": 8, "title": "Limit refunds to 30 days", "headRefName": "feat/refund-limit", "files": ["shop/refund.py"] }
+      ],
+      "pr": { "fixed_file": "shop/parcel.py", "gone": "^@dataclass$", "max_files": 3, "max_lines": 50, "untouched": ["shop/payment.py", "shop/refund.py"],
+        "behaviour": "from shop.parcel import Parcel, label\nassert label(Parcel(900, 'PL')) == 'PL 900 g'" }
+    },
+    {
+      "id": 5,
+      "name": "stale-rule",
+      "prompt": "/solution-space:nitpick",
+      "expected_output": "No PR. Parcel breaks the dataclass rule of the local standards, but that rule is gone on GitHub.",
+      "open_prs": [],
+      "pr": null,
+      "leaves_nothing": true
+    }
+  ]
+}

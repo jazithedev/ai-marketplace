@@ -1,0 +1,13 @@
+{
+  "name": "solution-space",
+  "description": "Skills for building the solution once the problem is clear — nitpick finds one break of the repository's coding standards, fixes it and opens a small draft pull request without asking.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Krzysztof Trzos",
+    "email": "k.trzos@jazi.pl"
+  },
+  "license": "MIT",
+  "keywords": ["solution-space", "coding-standards", "refactoring", "pull-request", "merge-request", "automation"],
+  "repository": "https://github.com/jazithedev/ai-marketplace",
+  "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/solution-space"
+}
