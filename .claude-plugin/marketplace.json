@@ -7,11 +7,13 @@
   },
   "metadata": {
     "description": "Community-driven collection of Claude Code skills, agents, and plugins for software development workflows",
-    "version": "1.45.0"
+    "version": "1.46.0"
   },
   "renames": {
     "grill-me": "mattpocock-skills",
-    "safe-rm": null
+    "karpathy-guidelines": "solution-space",
+    "safe-rm": null,
+    "service-classifier": "solution-space"
   },
   "plugins": [
     {
@@ -52,19 +54,6 @@
       "keywords": ["code-review", "pr-review", "github", "ddd", "quality", "review-automation"],
       "license": "MIT",
       "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/code-review"
-    },
-    {
-      "name": "karpathy-guidelines",
-      "description": "Behavioral guidelines that reduce common LLM coding mistakes — surface assumptions, keep changes simple and surgical, and define verifiable success criteria. Derived from Andrej Karpathy's observations on LLM coding pitfalls, packaged from the multica-ai skills collection.",
-      "version": "1.0.0",
-      "author": {
-        "name": "multica-ai"
-      },
-      "source": "./plugins/karpathy-guidelines",
-      "category": "quality",
-      "keywords": ["code-quality", "guidelines", "llm", "best-practices", "refactoring"],
-      "license": "MIT",
-      "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/karpathy-guidelines"
     },
     {
       "name": "create-jira-ticket",
@@ -132,19 +121,6 @@
       "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/session-header"
     },
     {
-      "name": "service-classifier",
-      "description": "Tell Application Services (CQRS handlers), Application Preconditions and Domain Services apart — classify an existing class or decide where new logic belongs, with GLASS, FOE and book-grounded heuristics, in CQRS + hexagonal PHP codebases",
-      "version": "1.0.0",
-      "author": {
-        "name": "Krzysztof Trzos"
-      },
-      "source": "./plugins/service-classifier",
-      "category": "quality",
-      "keywords": ["ddd", "cqrs", "hexagonal", "application-service", "domain-service", "php", "architecture"],
-      "license": "MIT",
-      "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/service-classifier"
-    },
-    {
       "name": "diagram-design",
       "description": "Editorial diagram design skill with 44 diagram types — architecture, flowchart, sequence, ER, timeline, Gantt, Sankey and more — as self-contained HTML + SVG, with no shadows and no Mermaid look. By Cathryn Lavery.",
       "author": {
@@ -203,14 +179,14 @@
     },
     {
       "name": "solution-space",
-      "description": "Skills for building the solution once the problem is clear — nitpick finds one break of the repository's coding standards, fixes it and opens a small draft pull request without asking; finish merges a pull request, cleans up after it and says what is left. The counterpart of problem-space.",
-      "version": "1.1.0",
+      "description": "Skills for building the solution once the problem is clear — service-classifier says where new logic belongs; karpathy-guidelines keeps changes small and simple; nitpick fixes one break of the coding standards and opens a small draft pull request without asking; finish merges a pull request, cleans up after it and says what is left. The counterpart of problem-space.",
+      "version": "1.2.0",
       "author": {
         "name": "Krzysztof Trzos"
       },
       "source": "./plugins/solution-space",
       "category": "productivity",
-      "keywords": ["solution-space", "coding-standards", "refactoring", "pull-request", "merge-request", "merge", "cleanup", "automation"],
+      "keywords": ["solution-space", "coding-standards", "ddd", "cqrs", "guidelines", "refactoring", "pull-request", "merge-request", "merge", "cleanup", "automation"],
       "license": "MIT",
       "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/solution-space"
     },
