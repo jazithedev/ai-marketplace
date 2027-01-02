@@ -190,6 +190,19 @@
       "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/problem-space"
     },
     {
+      "name": "solution-space",
+      "description": "Skills for building the solution once the problem is clear — /solution-space:nitpick finds one break of the repository's coding standards, fixes it and opens a small draft pull request without asking. The counterpart of problem-space.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Krzysztof Trzos"
+      },
+      "source": "./plugins/solution-space",
+      "category": "productivity",
+      "keywords": ["solution-space", "coding-standards", "refactoring", "pull-request", "merge-request", "automation"],
+      "license": "MIT",
+      "homepage": "https://github.com/jazithedev/ai-marketplace/tree/main/plugins/solution-space"
+    },
+    {
       "name": "say-less",
       "description": "An always-on tone of voice that keeps everything Claude writes short, plain and easy for non-native English speakers to read, without losing facts, decisions or risks. Applies itself to chat replies, investigations, tickets, PRs and docs; switch it with /say-less:say-less off|on.",
       "version": "1.6.0",
