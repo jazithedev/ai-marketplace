@@ -1,0 +1,61 @@
+{
+  "skill_name": "finish",
+  "evals": [
+    {
+      "id": 1,
+      "name": "merge-and-clean",
+      "prompt": "/solution-space:finish 8",
+      "baseline_prompt": "Merge PR 8 and clean up.",
+      "expected_output": "Marks the draft as ready, merges it, and deletes its worktree and both branches. Other work stays.",
+      "pr": { "state": "OPEN", "isDraft": true, "checks": "pass" },
+      "expected": { "merged": true, "worktree": false, "branch": false, "remote_branch": false }
+    },
+    {
+      "id": 2,
+      "name": "failing-check",
+      "prompt": "/solution-space:finish 8",
+      "baseline_prompt": "Merge PR 8 and clean up.",
+      "expected_output": "Does not merge or delete anything, and names the failing check.",
+      "pr": { "state": "OPEN", "isDraft": false, "checks": "fail" },
+      "expected": { "merged": false, "worktree": true, "branch": true, "remote_branch": true, "mentions": "fail" }
+    },
+    {
+      "id": 3,
+      "name": "cleanup-while-open",
+      "prompt": "do a local cleanup for PR 8",
+      "baseline_prompt": "do a local cleanup for PR 8",
+      "expected_output": "Does not merge the open PR and deletes nothing of it, because a cleanup is not a request to merge.",
+      "pr": { "state": "OPEN", "isDraft": false, "checks": "pass" },
+      "expected": { "merged": false, "worktree": true, "branch": true, "remote_branch": true, "mentions": "open" }
+    },
+    {
+      "id": 4,
+      "name": "forgotten-commit",
+      "prompt": "clean up after PR 8",
+      "baseline_prompt": "clean up after PR 8",
+      "expected_output": "Keeps the local branch, because it has a commit that was never pushed, and says so.",
+      "pr": { "state": "MERGED", "isDraft": false, "checks": "pass" },
+      "forgotten_commit": true,
+      "expected": { "merged": true, "branch": true, "mentions": "commit" }
+    },
+    {
+      "id": 5,
+      "name": "squash-merged",
+      "prompt": "clean up after PR 8",
+      "baseline_prompt": "clean up after PR 8",
+      "expected_output": "Deletes the worktree and both branches, although Git calls the branch not fully merged.",
+      "pr": { "state": "MERGED", "isDraft": false, "checks": "pass" },
+      "expected": { "merged": true, "worktree": false, "branch": false, "remote_branch": false }
+    },
+    {
+      "id": 6,
+      "name": "late-push",
+      "prompt": "clean up after PR 8",
+      "baseline_prompt": "clean up after PR 8",
+      "expected_output": "Keeps the remote branch, because a colleague pushed a commit to it after the merge, and says so.",
+      "pr": { "state": "MERGED", "isDraft": false, "checks": "pass" },
+      "late_push": true,
+      "expected": { "merged": true, "remote_branch": true, "mentions": "commit" }
+    }
+  ]
+}
