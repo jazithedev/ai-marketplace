@@ -4,8 +4,27 @@ Skills for building the solution, once the problem is clear. The counterpart of 
 
 | Skill | Command | Purpose |
 |---|---|---|
+| Service Classifier | `/solution-space:service-classifier` | Says if logic belongs in an Application Service, an Application Precondition or a Domain Service |
+| Karpathy Guidelines | `/solution-space:karpathy-guidelines` | Keeps code changes simple, small and easy to verify |
 | Nitpick | `/solution-space:nitpick` | Finds one break of your coding standards, fixes it and opens a small draft pull request |
 | Finish | `/solution-space:finish` | Merges a pull request, cleans up after it and says what is left |
+
+## Service Classifier
+
+For CQRS + hexagonal PHP codebases. It only advises and never edits code.
+
+| Kind | Answers | Mnemonic |
+|---|---|---|
+| Application Service (a CQRS Command/Query Handler) | *How is this use case carried out?* | **GLASS**: Guard, Load, Apply, Save, Signal (queries: **G·L**) |
+| Application Precondition | *May this caller run this use case on this resource?* | **FOE**: Found, Owned, Entitled |
+| Domain Service | *What does the business rule say should happen?* | "Would the business do this on paper?" |
+
+- **Point it at a class**: `/solution-space:service-classifier src/Billing/Domain/Service/InvoiceChecker.php` gives the verdict, the evidence with line numbers, and what should move.
+- **Describe logic you are about to write**: "Only gold members may book more than 4 classes a week. Where does this go?" gives the verdict and a skeleton.
+
+## Karpathy Guidelines
+
+Claude uses these by itself when it writes, reviews or refactors code: think before coding, simplicity first, surgical changes, and goals that can be verified. They prefer caution over speed.
 
 ## Nitpick
 
@@ -43,6 +62,8 @@ Nitpick and Finish need `gh` for GitHub or `glab` for GitLab, signed in.
 /plugin install solution-space@jazis-ai-marketplace
 ```
 
+If you had `service-classifier` or `karpathy-guidelines`, the marketplace update moves you to this plugin. The commands change, and you also get Nitpick and Finish.
+
 ## Evals
 
 Two runners test Nitpick and Finish on small practice projects with a fake GitHub, and check what changed. Claude may run any shell command during a run:
@@ -53,3 +74,7 @@ python3 skills/finish/evals/run_evals.py --out /tmp/finish-evals
 ```
 
 Add `--only <name>` to run one project.
+
+## Source / Attribution
+
+Karpathy Guidelines was taken from the multica-ai public skills collection, under the MIT license. See [its source](skills/karpathy-guidelines/references/source.md).
